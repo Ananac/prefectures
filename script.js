@@ -103,7 +103,8 @@ const prefectureData = {
         { title: 'Проект 47 префектур: Беппу (Оита)', url: 'https://www.youtube.com/watch?v=f0C0bDtjylI' }
     ]},
     nagasaki: { name: 'Nagasaki', videos: [
-        { title: 'НАГАСАКИ: ПОЧТИ лучшая префектура ЯПОНИИ. ЯПОНКА призналась мне в любви 🏮🇯🇵 Проект 47 префектур', url: 'https://www.youtube.com/watch?v=D86Oh9URcPE' }
+        { title: 'НАГАСАКИ: ПОЧТИ лучшая префектура ЯПОНИИ. ЯПОНКА призналась мне в любви 🏮🇯🇵 Проект 47 префектур', url: 'https://www.youtube.com/watch?v=D86Oh9URcPE' },
+        { title: 'СИМАБАРА - последний оплот христианства в ЯПОНИИ🇯🇵Ундзэн', url: 'https://www.youtube.com/watch?v=6cdhZerv7Ew' }
     ]},
     // Kanto adjacent
     yamanashi: { name: 'Yamanashi', videos: [
