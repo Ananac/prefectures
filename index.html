@@ -10,15 +10,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&family=Russo+One&family=Noto+Serif+JP:wght@500;700&display=swap&subset=cyrillic" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <style>
-        .gsap-ready header,
-        .gsap-ready .map-wrapper,
-        .gsap-ready .info-panel,
-        .gsap-ready .sns-item { opacity: 0; }
-    </style>
 </head>
 <body>
-    <script>document.body.classList.add('gsap-ready');</script>
     <div class="background-pattern"></div>
     <div class="background-decor"></div>
     <div id="torii" class="torii" aria-label="Torii">
@@ -29,7 +22,7 @@
             <h1>Проект 47 префектур <span class="stamp-wrap"><span class="title-stamp" aria-hidden="true">都道府県</span><span class="title-under"><img src="4.png" alt="" class="title-icon"/></span><span class="stamp-label">Здравствуйте, друзья мои!</span></span></h1>
         </div>
     </header>
-    
+
 
     <main>
         <div class="map-container">
@@ -53,14 +46,16 @@
                     </svg>
                 </a>
             </nav>
-                        <div class="map-wrapper">
-                                <object id="japan-map-object" data="japan-map-real.svg" type="image/svg+xml"></object>
-                        </div>
-            
+            <div class="map-wrapper">
+                <div class="map-zoom-container">
+                    <object id="japan-map-object" data="japan-map-real.svg" type="image/svg+xml"></object>
+                </div>
+            </div>
+
             <div class="info-panel">
                 <div class="stats">
                     <div class="stat-item">
-                        <span class="stat-number" id="video-count">3</span>
+                        <span class="stat-number" id="video-count">0</span>
                         <span class="stat-label">Видео</span>
                     </div>
                     <div class="stat-item">
@@ -68,32 +63,14 @@
                         <span class="stat-label" id="prefecture-word">Префектуры</span>
                     </div>
                 </div>
-                
-                
+
+
             </div>
         </div>
     </main>
 
     <div class="tooltip" id="tooltip"></div>
 
-    <!-- Pixi.js for WebGL petals overlay -->
-    <script src="https://cdn.jsdelivr.net/npm/pixi.js@7/dist/pixi.min.js" crossorigin="anonymous"></script>
-    <script src="petals.js"></script>
-    <script src="script.js"></script>
-
-    <!-- GSAP for UI animations -->
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" crossorigin="anonymous"></script>
-
-    <script>
-      if (!window.gsap) {
-        document.body.classList.remove('gsap-ready');
-      } else {
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.fromTo('header',       { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8 })
-          .fromTo('.map-wrapper', { opacity: 0, y: 16 },  { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, '-=0.5')
-          .fromTo('.info-panel',  { scaleX: 0, opacity: 0, transformOrigin: 'left center' }, { scaleX: 1, opacity: 1, duration: 0.35, ease: 'power2.out' }, '-=0.5')
-          .fromTo('.sns-item',    { x: -28, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, stagger: 0.07 }, '-=0.3');
-      }
-    </script>
+    <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

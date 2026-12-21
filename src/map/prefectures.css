@@ -1,0 +1,24 @@
+/* Ensure prefecture shapes receive pointer events */
+.prefecture, .prefecture path, .prefecture polygon, .prefecture rect, .prefecture circle, .prefecture ellipse {
+    pointer-events: all;
+    cursor: inherit;
+}
+/* Non-interactive overlay groups should never block clicks */
+.boundary-line, .coastline, .river, .admin-boundary, .graticule { pointer-events: none !important; }
+/* Use JS-applied class for reliable hover across embedded SVG */
+.prefecture.hovered { filter: drop-shadow(0 2px 6px rgba(0,0,0,0.35)); }
+.prefecture.hovered path, .prefecture.hovered polygon, .prefecture.hovered rect, .prefecture.hovered circle, .prefecture.hovered ellipse {
+    stroke: #1a73e8 !important; /* blue accent */
+    stroke-width: 2.2 !important;
+}
+/* Prefectures with videos use accent fill and stroke */
+.has-video path, .has-video polygon {
+    fill: #FFE8E8 !important;
+    stroke: #C1121F !important;
+}
+/* Keep hover visible on video-prefectures too */
+.has-video.hovered { filter: drop-shadow(0 2px 6px rgba(193,18,31,0.35)); }
+.has-video.hovered path, .has-video.hovered polygon, .has-video.hovered rect, .has-video.hovered circle, .has-video.hovered ellipse {
+    stroke: #C1121F !important;
+    stroke-width: 2.2 !important;
+}
