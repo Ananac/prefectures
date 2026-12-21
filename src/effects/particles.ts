@@ -1,283 +1,89 @@
-import { Application, Graphics, Sprite, type Texture } from 'pixi.js';
+import type { Scene, Season } from './seasons';
 
-interface Particle {
-  sprite: Sprite;
-  vx: number;
-  vy: number;
-  rotSpeed: number;
-  swayPhase: number;
-  pulsePhase: number;
+type Weather = Exclude<Season, 'fireworks'>;
+const presets = {
+    spring: { area: 34_000, limit: 40, speed: 62, size: 22, colors: ['#ffc2d6', '#ffe1ec', '#fff6fa'] },
+    summer: { area: 50_000, limit: 28, speed: -15, size: 25, colors: ['#d8ff82'] },
+    autumn: { area: 39_000, limit: 35, speed: 84, size: 32, colors: ['#fd5335', '#ff913a', '#ffd05d'] },
+    winter: { area: 16_000, limit: 70, speed: 40, size: 13, colors: ['#edf7ff'] },
+};
+
+const petal = 'M19 37 C4 28 5 12 16 4 L20 9 L24 4 C36 11 34 28 19 37Z';
+const maple = 'M20 1 L24 14 L35 6 L31 19 L39 17 L33 25 L36 27 L21 30 L20 39 L19 30 L4 27 L7 25 L1 17 L9 19 L5 6 L16 14Z';
+
+// Rasterize each color once. Per-frame drawing only moves and rotates cached sprites.
+function texture(season: Weather, color: string) {
+    const image = document.createElement('canvas');
+    image.width = image.height = 80;
+    const brush = image.getContext('2d')!;
+    brush.scale(2, 2);
+    if (season === 'spring' || season === 'autumn') {
+        const leaf = season === 'autumn';
+        const gradient = brush.createLinearGradient(0, 0, 34, 36);
+        gradient.addColorStop(0, leaf ? '#ffe486' : '#fff');
+        gradient.addColorStop(0.5, color);
+        gradient.addColorStop(1, leaf ? '#c02716' : '#ed6996');
+        brush.fillStyle = gradient;
+        brush.fill(new Path2D(leaf ? maple : petal));
+        brush.strokeStyle = 'rgba(110,30,30,0.28)';
+        brush.stroke(new Path2D(leaf ? 'M20 31V8 M20 28L9 13 M20 28L31 13' : 'M19 35Q23 27 20 17'));
+    } else {
+        const glow = brush.createRadialGradient(20, 20, 0, 20, 20, 20);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(season === 'summer' ? 0.14 : 0.32, color);
+        glow.addColorStop(0.5, color + '40');
+        glow.addColorStop(1, color + '00');
+        brush.fillStyle = glow;
+        brush.fillRect(0, 0, 40, 40);
+    }
+    return image;
 }
 
-export function startParticles(season: string, reducedMotion: MediaQueryList) {
-  const app = new Application<HTMLCanvasElement>({
-    resizeTo: window,
-    backgroundAlpha: 0,
-    antialias: true,
-  });
+export function createParticles(ctx: CanvasRenderingContext2D, season: Weather): Scene {
+    const preset = presets[season];
+    const images = preset.colors.map(color => texture(season, color));
+    const firefly = season === 'summer';
+    const snow = season === 'winter';
+    const particles = Array.from({ length: preset.limit }, () => ({
+        x: Math.random(), y: Math.random(),
+        phase: Math.random() * Math.PI * 2,
+        rate: 0.6 + Math.random() * 0.8,
+        depth: 0.45 + Math.random() * 0.7,
+        image: images[Math.floor(Math.random() * images.length)],
+    })).sort((a, b) => a.depth - b.depth);
+    let width = 0, height = 0, count = 0;
 
-  // Insert canvas as first element in body to keep it under content layers
-  document.body.insertBefore(app.view, document.body.firstChild);
-  const canvas = app.view;
-  canvas.style.position = 'fixed';
-  canvas.style.inset = '0';
-  canvas.style.zIndex = '0';
-  canvas.style.pointerEvents = 'none';
-
-  const stage = app.stage;
-  stage.sortableChildren = true;
-
-  // =========================================================
-  // SPRING — sakura petals
-  // =========================================================
-  function createPetalTexture(colorHex: number, alpha: number) {
-    const g = new Graphics();
-    g.beginFill(colorHex, alpha);
-    g.moveTo(0, 0);
-    g.bezierCurveTo(12, -4, 18, 6, 10, 16);
-    g.bezierCurveTo(6, 22, -4, 18, -2, 8);
-    g.bezierCurveTo(-1, 3, -1, 1, 0, 0);
-    g.endFill();
-    g.position.set(20, 20);
-    const tex = app.renderer.generateTexture(g, { resolution: 2 });
-    g.destroy(true);
-    return tex;
-  }
-
-  // =========================================================
-  // SUMMER — fireflies
-  // =========================================================
-  function createFireflyTexture() {
-    const g = new Graphics();
-    // Soft outer glow
-    g.beginFill(0xCCFF88, 0.10);
-    g.drawCircle(14, 14, 14);
-    g.endFill();
-    // Mid glow
-    g.beginFill(0xDDFF99, 0.22);
-    g.drawCircle(14, 14, 8);
-    g.endFill();
-    // Bright core
-    g.beginFill(0xEEFFBB, 0.90);
-    g.drawCircle(14, 14, 3);
-    g.endFill();
-    const tex = app.renderer.generateTexture(g, { resolution: 2 });
-    g.destroy(true);
-    return tex;
-  }
-
-  // =========================================================
-  // AUTUMN — momiji (Japanese maple) leaves
-  // =========================================================
-  function createMomijiTexture(colorHex: number, alpha: number) {
-    const g = new Graphics();
-    g.beginFill(colorHex, alpha);
-
-    // 5-lobe maple leaf, drawn clockwise from the top lobe tip.
-    // Canvas is roughly 36×34 units; stem tip at bottom-center.
-    //
-    // Key vertices:
-    //   Top lobe tip        (18,  1)
-    //   Deep notch R        (23, 11)  ← sharp V between top & upper-right lobes
-    //   Upper-right tip     (32,  7)
-    //   Shallow notch R     (27, 17)  ← between upper-right & lower-right lobes
-    //   Lower-right tip     (30, 22)
-    //   Stem right          (21, 28) → stem bottom (18, 34) → stem left (15, 28)
-    //   Lower-left tip      ( 6, 22)
-    //   Shallow notch L     ( 9, 17)
-    //   Upper-left tip      ( 4,  7)
-    //   Deep notch L        (13, 11)  ← sharp V between upper-left & top lobes
-
-    g.moveTo(18, 1);                               // top lobe tip
-
-    // top lobe right side → deep notch R (22, 12)
-    g.bezierCurveTo(21,  1, 24,  8, 22, 12);
-    // exit deep notch R: CP1 drops BELOW notch to force sharp V, then sweeps to upper-right tip (34, 7)
-    g.bezierCurveTo(21, 16, 29,  3, 34,  7);
-    // around upper-right lobe → shallow notch R (25, 18)
-    g.bezierCurveTo(37, 11, 30, 17, 25, 18);
-    // exit shallow notch R: CP1 left-of-notch for indent, then lower-right lobe tip (30, 23)
-    g.bezierCurveTo(23, 19, 31, 20, 30, 23);
-    // lower-right lobe → stem right
-    g.bezierCurveTo(28, 26, 23, 27, 20, 28);
-    // stem
-    g.lineTo(18, 34);
-    g.lineTo(16, 28);
-    // stem left → lower-left lobe tip (6, 23)
-    g.bezierCurveTo(13, 27,  8, 26,  6, 23);
-    // around lower-left lobe → shallow notch L (11, 18)
-    g.bezierCurveTo( 5, 20,  7, 17, 11, 18);
-    // exit shallow notch L: CP1 right-of-notch for indent, then upper-left tip (2, 7)
-    g.bezierCurveTo(13, 19,  1, 11,  2,  7);
-    // around upper-left lobe → deep notch L (14, 12)
-    g.bezierCurveTo( 1,  3,  9,  4, 14, 12);
-    // exit deep notch L: CP1 drops BELOW notch for sharp V, then back to top tip
-    g.bezierCurveTo(15, 16, 15,  1, 18,  1);
-
-    g.endFill();
-    g.position.set(2, 2); // padding so edges aren't clipped
-    const tex = app.renderer.generateTexture(g, { resolution: 2 });
-    g.destroy(true);
-    return tex;
-  }
-
-  // =========================================================
-  // WINTER — snowflakes (soft glowing circles)
-  // =========================================================
-  function createSnowTexture() {
-    const g = new Graphics();
-    // Soft outer halo
-    g.beginFill(0xDDEEFF, 0.15);
-    g.drawCircle(10, 10, 10);
-    g.endFill();
-    // Mid layer
-    g.beginFill(0xEEF6FF, 0.40);
-    g.drawCircle(10, 10, 6);
-    g.endFill();
-    // Bright core
-    g.beginFill(0xFFFFFF, 0.90);
-    g.drawCircle(10, 10, 3);
-    g.endFill();
-    const tex = app.renderer.generateTexture(g, { resolution: 2 });
-    g.destroy(true);
-    return tex;
-  }
-
-
-  let textures: Texture[] = [];
-  let MAX_PARTICLES: number, GRAVITY: number, SWAY: number, ALPHA_MIN: number, ALPHA_MAX: number;
-  let isSummer = false;
-
-  if (season === 'spring') {
-    textures = [
-      createPetalTexture(0xF7A8B8, 0.85), // Classic pink
-      createPetalTexture(0xFFDEE9, 0.90), // Light pink
-      createPetalTexture(0xFFFFFF, 0.75), // White
-      createPetalTexture(0xFFC0CB, 0.80), // Medium pink
-    ];
-    MAX_PARTICLES = Math.min(40, Math.floor((window.innerWidth * window.innerHeight) / 35000));
-    GRAVITY   = 0.35;
-    SWAY      = 0.6;
-    ALPHA_MIN = 0.10;
-    ALPHA_MAX = 0.24;
-  } else if (season === 'summer') {
-    textures    = [createFireflyTexture()];
-    MAX_PARTICLES = Math.min(28, Math.floor((window.innerWidth * window.innerHeight) / 55000));
-    GRAVITY     = 0;     // no gravity — handled per-particle
-    SWAY        = 0;
-    ALPHA_MIN   = 0.25;
-    ALPHA_MAX   = 0.75;
-    isSummer    = true;
-  } else if (season === 'autumn') {
-    textures = [
-      createMomijiTexture(0xCC2200, 0.88), // Deep red
-      createMomijiTexture(0xFF4400, 0.85), // Red-orange
-      createMomijiTexture(0xFF7700, 0.85), // Orange
-      createMomijiTexture(0xFFAA00, 0.82), // Amber
-      createMomijiTexture(0xDDCC00, 0.80), // Yellow
-    ];
-    MAX_PARTICLES = Math.min(35, Math.floor((window.innerWidth * window.innerHeight) / 38000));
-    GRAVITY   = 0.45; // slightly heavier than petals
-    SWAY      = 1.2;  // more tumbling
-    ALPHA_MIN = 0.12;
-    ALPHA_MAX = 0.28;
-  } else if (season === 'winter') {
-    textures    = [createSnowTexture()];
-    MAX_PARTICLES = Math.min(70, Math.floor((window.innerWidth * window.innerHeight) / 16000));
-    GRAVITY   = 0.30; // gentle fall
-    SWAY      = 0.15; // snow falls nearly straight
-    ALPHA_MIN = 0.35;
-    ALPHA_MAX = 0.70;
-  } else {
-    return app.destroy(true);
-  }
-
-  // =========================================================
-  // PARTICLE SYSTEM (generic)
-  // =========================================================
-  const particles: Particle[] = [];
-  const SPAWN_FILL_SECONDS = 3.0;
-  const spawnRatePerFrame = MAX_PARTICLES / (SPAWN_FILL_SECONDS * 60);
-  let spawnAccumulator = 0;
-
-  function assignSpawn(p: Particle) {
-    p.swayPhase = Math.random() * Math.PI * 2;
-    p.vx        = (Math.random() - 0.5) * (isSummer ? 0.4 : season === 'winter' ? 0.3 : 0.9);
-
-    if (isSummer) {
-      // Fireflies: always scatter across the visible screen area
-      p.sprite.x   = Math.random() * window.innerWidth;
-      p.sprite.y   = window.innerHeight * 0.25 + Math.random() * window.innerHeight * 0.75;
-      p.vy         = -(0.25 + Math.random() * 0.45); // slow upward
-      p.pulsePhase = Math.random() * Math.PI * 2;
-      p.sprite.alpha = ALPHA_MIN + Math.random() * (ALPHA_MAX - ALPHA_MIN);
-    } else {
-      p.sprite.alpha = ALPHA_MIN + Math.random() * (ALPHA_MAX - ALPHA_MIN);
-      p.rotSpeed     = (Math.random() - 0.5) * (season === 'autumn' ? 0.07 : season === 'winter' ? 0.005 : 0.03);
-      p.vy = season === 'autumn' ? 1.5 + Math.random() * 2.0
-           : season === 'winter' ? 0.7 + Math.random() * 1.0
-           : 1.3 + Math.random() * 1.6;
-      p.sprite.x = Math.random() * window.innerWidth;
-      // Always spread across a full screen-height above the viewport so
-      // particles trickle in continuously — no initial wave, no pause after recycle.
-      p.sprite.y = -30 - Math.random() * window.innerHeight;
-    }
-  }
-
-  function spawnParticle() {
-    const tex    = textures[Math.floor(Math.random() * textures.length)];
-    const sprite = new Sprite(tex);
-    const scale  = isSummer
-      ? 0.5 + Math.random() * 0.9  // firefly size variation
-      : 0.5 + Math.random() * 1.1;
-    sprite.scale.set(scale);
-    sprite.anchor.set(0.5);
-    sprite.zIndex = Math.random() < 0.5 ? 0 : 1;
-    stage.addChild(sprite);
-    const p = { sprite, vx: 0, vy: 0, rotSpeed: 0, swayPhase: 0, pulsePhase: 0 };
-    assignSpawn(p);
-    particles.push(p);
-  }
-
-  app.ticker.add((delta) => {
-    // Gradually spawn to reach target count
-    spawnAccumulator += spawnRatePerFrame * delta;
-    while (spawnAccumulator >= 1 && particles.length < MAX_PARTICLES) {
-      spawnParticle();
-      spawnAccumulator -= 1;
-    }
-
-    for (const p of particles) {
-      const s = p.sprite;
-
-      if (isSummer) {
-        // Firefly: gentle horizontal sway + slow upward drift
-        s.x += (p.vx + Math.sin(p.swayPhase) * 0.15) * delta;
-        s.y += p.vy * delta;
-        p.swayPhase  += 0.025 * delta;
-        p.pulsePhase += 0.04 * delta;
-        // Alpha pulse: twinkle between min and max
-        s.alpha = ALPHA_MIN + (ALPHA_MAX - ALPHA_MIN) * (0.5 + 0.5 * Math.sin(p.pulsePhase));
-
-        // Recycle when drifted off top or sides
-        if (s.y < -30 || s.x < -30 || s.x > window.innerWidth + 30) {
-          assignSpawn(p);
-          s.y = window.innerHeight * 0.25 + Math.random() * window.innerHeight * 0.75;
-        }
-      } else {
-        s.x += (p.vx + Math.sin(p.swayPhase) * 0.06) * delta;
-        p.vy += GRAVITY * 0.01 * delta;
-        s.y += p.vy * delta;
-        p.swayPhase += 0.04 * delta;
-        s.rotation  += p.rotSpeed * delta + Math.sin(p.swayPhase) * SWAY * 0.003 * delta;
-
-        if (s.y > window.innerHeight + 80) {
-          assignSpawn(p);
-        }
-      }
-    }
-  });
-
-  // Accessibility toggle via prefers-reduced-motion changes at runtime
-  reducedMotion.addEventListener('change', () => app.destroy(true), { once: true });
+    return {
+        resize(w, h) {
+            width = w;
+            height = h;
+            count = Math.min(preset.limit, Math.max(6, Math.round(w * h / preset.area)));
+        },
+        draw(time, delta) {
+            const gust = 14 * Math.sin(time * 0.5) + 7 * Math.sin(time * 1.3);
+            ctx.save();
+            for (let i = 0; i < count; i++) {
+                // Sample across all depth layers even on small screens.
+                const p = particles[Math.floor(i * particles.length / count)];
+                const phase = time * p.rate + p.phase;
+                const sway = Math.sin(phase);
+                const speed = preset.speed * p.depth;
+                const drift = firefly ? 19 * sway : (gust + 25 * sway) * (snow ? 0.35 : 1);
+                p.x = (p.x + drift * delta / (width + 80) + 1) % 1;
+                p.y = (p.y + speed * (1 + 0.2 * Math.cos(phase)) * delta / (height + 80) + 1) % 1;
+                const size = preset.size * p.depth;
+                ctx.save();
+                ctx.translate(p.x * (width + 80) - 40, p.y * (height + 80) - 40);
+                if (!snow && !firefly) {
+                    ctx.rotate(p.phase + sway * 0.85 + time * (p.rate - 1));
+                    ctx.scale(0.25 + 0.75 * Math.abs(Math.cos(phase * 1.6)), 1);
+                }
+                const alpha = firefly ? 0.5 + 0.38 * Math.sin(phase * 2.4) : snow ? 0.62 : 0.55;
+                ctx.globalAlpha = alpha * p.depth * Math.min(1, time / 0.9);
+                ctx.drawImage(p.image, -size / 2, -size / 2, size, size);
+                ctx.restore();
+            }
+            ctx.restore();
+        },
+    };
 }

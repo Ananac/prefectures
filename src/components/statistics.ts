@@ -1,40 +1,18 @@
-import { statistics } from '../catalog';
+import { catalog, statistics } from '../catalog';
 
-export function updateStatistics() {
-    const videoCountElement = document.getElementById('video-count');
-    if (videoCountElement) {
-        animateNumber(videoCountElement, 0, statistics.totalVideos, 1000);
-    }
-    const el = document.getElementById('prefecture-count');
-    // Keep this span numeric only to avoid duplicate word labels in UI
-    if (el) animateNumber(el, 0, statistics.totalPrefectures, 1000);
-    // Update separate word label if present, ensuring correct plural (e.g., 25 → "префектур")
-    const wordEl = document.getElementById('prefecture-word');
-    if (wordEl) wordEl.textContent = ruPluralize(statistics.totalPrefectures, ['префектура','префектуры','префектур']);
-}
+const videos = document.getElementById('video-count')!;
+const visited = document.getElementById('prefecture-count')!;
+const label = document.getElementById('prefecture-word')!;
+const progress = document.querySelector<HTMLProgressElement>('#visit-progress')!;
+const plural = new Intl.PluralRules('ru');
+progress.max = catalog.size;
 
-// Animate number counter
-function animateNumber(element: HTMLElement, start: number, end: number, duration: number) {
-    const range = end - start;
-    const increment = range / (duration / 16);
-    let current = start;
-
-    const timer = setInterval(() => {
-        current += increment;
-        if (current >= end) {
-            current = end;
-            clearInterval(timer);
-        }
-        const value = Math.floor(current);
-        element.textContent = String(value);
-    }, 16);
-}
-
-// Russian pluralization helper: one/few/many
-function ruPluralize(n: number, forms: string[]) {
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 === 1 && mod100 !== 11) return forms[0];
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1];
-    return forms[2];
+export function updateStatistics(fraction = 1) {
+    const count = Math.round(statistics.totalPrefectures * fraction);
+    videos.textContent = String(Math.round(statistics.totalVideos * fraction));
+    visited.textContent = String(count);
+    const form = plural.select(count);
+    label.textContent = form === 'one' ? 'префектура' : form === 'few' ? 'префектуры' : 'префектур';
+    progress.value = statistics.totalPrefectures * fraction;
+    progress.title = `${count} из ${catalog.size}`;
 }

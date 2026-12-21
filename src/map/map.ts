@@ -7,6 +7,8 @@ import './prefectures.css';
 export function initializeMap() {
     const doc = new DOMParser().parseFromString(mapSource, 'image/svg+xml');
     const svg = document.importNode(doc.querySelector('svg')!, true);
+    // Native SVG tooltips would overlap the interactive prefecture labels.
+    svg.querySelectorAll('title').forEach(title => title.remove());
     const layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     layer.append(svg.querySelector('.svg-map')!);
     svg.append(layer);
@@ -24,7 +26,6 @@ export function initializeMap() {
         if (!id) continue;
         const data = catalog.get(id)!;
         region.id = id;
-        region.querySelector('title')?.remove();
         region.addEventListener('pointermove', event => {
             if (event.pointerType !== 'touch' && !event.buttons && !popup.isOpen()) {
                 showTooltip(event, data);

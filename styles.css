@@ -35,7 +35,15 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* SNS vertical rail */
+.season {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
 .sns-rail {
     display: flex;
     flex-direction: column;
@@ -350,12 +358,29 @@ main {
 }
 
 .stat-item {
+    position: relative;
     text-align: center;
-    padding: clamp(0.5rem, 2.2vmin, 1rem) 0.25rem;
+    padding: clamp(0.5rem, 2.2vmin, 1rem) 0.25rem clamp(0.875rem, 2.2vmin, 1rem);
     background: linear-gradient(135deg, var(--light) 0%, #fff 100%);
     border-radius: 16px;
     box-shadow: 0 4px 12px var(--shadow);
 }
+
+#visit-progress {
+    position: absolute;
+    bottom: 0.375rem;
+    left: 15%;
+    width: 70%;
+    height: 3px;
+    border: 0;
+    border-radius: 2px;
+    appearance: none;
+    background: #f1d8cc;
+    overflow: hidden;
+}
+#visit-progress::-webkit-progress-bar { background: transparent; }
+#visit-progress::-webkit-progress-value { background: var(--primary); }
+#visit-progress::-moz-progress-bar { background: var(--primary); }
 
 .stat-number {
     display: block;
@@ -437,7 +462,20 @@ main {
 }
 
 .popup-header h2 { font-size: 1.125rem; }
+.visit-stamp {
+    display: inline-grid;
+    place-items: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    margin-left: 0.6rem;
+    border: 2px solid currentColor;
+    border-radius: 5px;
+    color: var(--primary);
+    font: 700 1.1rem/1 'Noto Serif JP', serif;
+    transform: rotate(-9deg);
+}
 .prefecture-popup .close {
+    margin-left: auto;
     width: 44px;
     height: 44px;
     border: none;
@@ -494,7 +532,18 @@ main {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .prefecture-popup[open] .visit-stamp {
+        animation: stamp 230ms 130ms backwards ease-out;
+    }
+    @keyframes stamp {
+        from { opacity: 0; transform: rotate(-18deg) scale(1.5); }
+        75% { opacity: 1; transform: rotate(-9deg) scale(0.93); }
+    }
     .sheet[open] { animation: slide-up 250ms ease-out; }
+    .prefecture-popup[open]:not(.sheet) { animation: reveal-card 180ms ease-out; }
+    @keyframes reveal-card {
+        from { opacity: 0; transform: translateY(5px); }
+    }
 }
 
 @keyframes slide-up {
@@ -608,22 +657,6 @@ main {
     .sns-rail { gap: 0.25rem; }
 }
 
-/* Loading Animation */
-@keyframes shimmer {
-    0% {
-        background-position: -1000px 0;
-    }
-    100% {
-        background-position: 1000px 0;
-    }
-}
-
-.loading {
-    animation: shimmer 2s infinite;
-    background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
-    background-size: 1000px 100%;
-}
-
 /* Zoom controls - positioned in bottom-right */
 .map-zoom-controls {
     position: absolute;
@@ -681,5 +714,11 @@ main {
         gap: 0.25rem;
         bottom: 0.5rem;
         right: 0.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sns-item, .zoom-btn, .prefecture-popup .preview:hover, #tooltip, .stamp-label, .torii .torii-label {
+        transition: none;
     }
 }

@@ -17,13 +17,19 @@
 #japan-map .boundary-line { pointer-events: none; }
 
 .prefecture {
-    transition: fill 180ms ease, opacity 180ms ease;
+    transition: fill 220ms ease, stroke 180ms ease, opacity 200ms ease;
 }
 
 .prefecture.has-video {
     fill: #ffe8e8;
     stroke: var(--primary);
     cursor: pointer;
+}
+
+.prefecture.has-video.pending {
+    fill: #eee;
+    stroke: #000;
+    transition: none;
 }
 
 @media (hover: hover) {

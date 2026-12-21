@@ -12,5 +12,5 @@ Use `npm ci` and `npm run dev` for development. Run `npm test` and `npm run buil
 - `src/map/map.ts` imports the trusted local `japan-map-real.svg` inline. SVG classes match catalog keys. Keep the original SVG transforms inside the D3 zoom layer. Region styles live in `src/map/prefectures.css`.
 - `src/map/zoom.ts` uses D3 Zoom for gestures, controls and animated focus. `src/components/overlays.ts` uses Floating UI for desktop previews and tooltips, and a modal bottom sheet on small screens. `src/components/statistics.ts` renders counters.
 - Run `npm run build` before `npm run test:browser`. Playwright tests exercise the production preview with external requests mocked.
-- `src/effects/intro.ts` runs the GSAP timeline. `src/effects/seasons.ts` picks a seasonal effect or a URL override. Fireworks use Canvas 2D from July 15 through September 15. Other seasons dynamically load Pixi.js. Respect reduced motion.
+- `src/effects/intro.ts` runs a GSAP timeline from north to south in SVG code order. `src/effects/seasons.ts` manages a single Canvas 2D loop, dynamically loading fireworks from July 15 to September 15 or particles otherwise. Respect changes to reduced motion and document visibility.
 - `.github/workflows/deploy.yml` tests and builds with Vite. Only the production output in `dist/` is deployed.

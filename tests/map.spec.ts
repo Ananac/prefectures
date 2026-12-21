@@ -18,6 +18,7 @@ async function checkBounds(page: Page) {
 }
 
 test('select by mouse and restore the previous zoom on Escape', async ({ page }) => {
+    await expect(page.locator('#japan-map svg title')).toHaveCount(0);
     const area = page.locator('#hokkaido');
     await area.hover();
     await expect(page.locator('#tooltip')).toContainText('2 видео');

@@ -63,6 +63,7 @@
                     <div class="stat-item">
                         <span class="stat-number" id="prefecture-count">0</span>
                         <span class="stat-label" id="prefecture-word">Префектуры</span>
+                        <progress id="visit-progress" aria-label="Посещено префектур"></progress>
                     </div>
                 </div>
                 <div id="torii" class="torii" aria-label="Torii">
@@ -76,6 +77,7 @@
     <dialog class="prefecture-popup" aria-labelledby="prefecture-title">
         <div class="popup-header">
             <h2 id="prefecture-title"></h2>
+            <span class="visit-stamp" aria-hidden="true">済</span>
             <button class="close" aria-label="Закрыть" autofocus>×</button>
         </div>
         <div class="previews"></div>

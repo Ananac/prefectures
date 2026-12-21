@@ -1,13 +1,10 @@
 import { initializeMap } from './map/map';
-import { updateStatistics } from './components/statistics';
 import { playIntro } from './effects/intro';
-import { startSeason } from './effects/seasons';
+import { initializeSeasons } from './effects/seasons';
 
 initializeMap();
-updateStatistics();
 playIntro();
-startSeason().catch(error => console.warn('Seasonal effect unavailable', error));
-
+initializeSeasons();
 
 // Torii click: show inline label briefly then fade
 const torii = document.getElementById('torii');
