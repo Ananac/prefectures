@@ -18,10 +18,8 @@
 
 body {
     font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
-    background: radial-gradient(1200px 800px at 50% 10%, #121826 0%, rgba(18,24,38,0.7) 50%, rgba(18,24,38,0.4) 70%),
-                linear-gradient(180deg, #0b1020 0%, #101828 100%);
-    background-attachment: fixed;
-    background-size: cover;
+    --washi: url("./src/art/washi.svg");
+    background: #252b3b;
     --gutter: clamp(0.625rem, 2.2vmin, 2.5rem);
     --panel: clamp(10rem, 16vw, 13.75rem);
     --radius: clamp(1rem, 2vmin, 1.5rem);
@@ -76,68 +74,31 @@ body {
 
 .background-pattern {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 1;
-    pointer-events: none;
-    z-index: 0;
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    /* Minimal noise + traditional asanoha geometric motif for subtle heritage vibe */
-    background:
-        radial-gradient(800px 600px at 15% 20%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 60%),
-        radial-gradient(700px 500px at 85% 15%, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 60%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-opacity='0.06' stroke-width='1.5'%3E%3Cpath d='M100 20l20 20-20 20-20-20z'/%3E%3Cpath d='M60 60l20 20-20 20-20-20z'/%3E%3Cpath d='M140 60l20 20-20 20-20-20z'/%3E%3Cpath d='M100 100l20 20-20 20-20-20z'/%3E%3Cpath d='M20 100l20 20-20 20-20-20z'/%3E%3Cpath d='M180 100l20 20-20 20-20-20z'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 1px 1px, 1px 1px, 280px 280px;
-    background-blend-mode: normal, normal, normal;
-}
-
-@media (max-width: 1024px) {
-    .background-pattern {
-        background-size: 1px 1px, 1px 1px, 200px 200px;
-    }
-}
-
-/* Minimal Mt. Fuji line-art silhouette in far background */
-.background-pattern::before {
-    content: '';
-    position: absolute;
-    bottom: 6%;
-    left: 4%;
-    width: clamp(160px, 20vw, 320px);
-    height: clamp(100px, 12vw, 200px);
-    opacity: 0.10;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 200'%3E%3Cpath d='M10 160h300M20 160L110 60l50 40 40-60 100 120' fill='none' stroke='%23ffffff' stroke-opacity='0.25' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-size: contain;
-    background-repeat: no-repeat;
-}
-
-.background-pattern::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    /* Kintsugi-inspired subtle golden lines (history + craft) */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.15' stroke-width='2'%3E%3Cpath d='M40 120c60 40 120 80 200 60 40-10 80-40 120-10 30 20 60 80 140 60 40-10 80-40 120-30'/%3E%3Cpath d='M100 420c80-30 140-20 200 20 60 40 140 60 220 20'/%3E%3Cpath d='M20 300c60 10 120-10 180-40 90-50 160-30 210 10 40 30 120 50 200 20'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: cover;
-    background-repeat: no-repeat;
-    opacity: 0.35;
-}
-
-/* Additional decor layer: reserved for future accents; kept minimal */
-.background-decor {
-    position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+    --vein: url("./src/art/kintsugi.svg") left top / min(32vw, 50vh) auto no-repeat;
+    background: var(--vein), var(--washi),
+        radial-gradient(ellipse at 50% 35%, #333e55, transparent 75%),
+        linear-gradient(155deg, #293144, #1b2131);
+}
+
+.background-pattern::before,
+.background-pattern::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.background-pattern::before {
+    background: url("./src/art/asanoha.svg") center / clamp(72px, 6vw, 100px) auto;
+    mask-image: radial-gradient(ellipse, transparent 12%, #000 85%);
+    opacity: .065;
+}
+
+.background-pattern::after {
+    background: var(--vein);
+    transform: rotate(180deg);
 }
 
 /* Clickable torii element */
@@ -326,7 +287,7 @@ main {
     position: relative;
     overflow: hidden;
     border-radius: var(--radius);
-    background: var(--white);
+    background: var(--washi) #faf9f6;
     box-shadow: 0 20px 60px var(--shadow-lg), 0 0 0 1px rgba(0,0,0,0.06);
 }
 
@@ -346,7 +307,7 @@ main {
     grid-area: stats;
     position: relative;
     border-radius: var(--radius);
-    background: var(--white);
+    background: var(--washi) #faf9f6;
     padding: clamp(0.5rem, 1.5vmin, 0.875rem);
     box-shadow: 0 20px 60px var(--shadow-lg);
 }
@@ -361,7 +322,7 @@ main {
     position: relative;
     text-align: center;
     padding: clamp(0.5rem, 2.2vmin, 1rem) 0.25rem clamp(0.875rem, 2.2vmin, 1rem);
-    background: linear-gradient(135deg, var(--light) 0%, #fff 100%);
+    background: var(--washi), linear-gradient(135deg, var(--light) 0%, #fff 100%);
     border-radius: 16px;
     box-shadow: 0 4px 12px var(--shadow);
 }
@@ -438,7 +399,7 @@ main {
     width: min(23rem, 100vw - 1.5rem);
     max-width: none;
     max-height: calc(100dvh - 1.5rem);
-    background: var(--white);
+    background: var(--washi) #faf9f6;
     color: var(--secondary);
     border-radius: 1rem;
     border: 1px solid rgba(0,0,0,0.08);
@@ -596,7 +557,6 @@ main {
         --rail-height: calc(60px + env(safe-area-inset-bottom));
         justify-content: center;
         padding-bottom: var(--rail-height);
-        background-attachment: scroll;
     }
     main {
         flex: 0 1 calc(min(100vw, 64rem) + 7rem);
