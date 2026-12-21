@@ -1,26 +1,31 @@
 import names from '../data/prefectures.json' with { type: 'json' };
 import videos from '../data/videos.json' with { type: 'json' };
 
-interface Video {
+export interface Video {
     id: string;
     title: string;
+    publishedAt: string;
     prefectures: string[];
 }
 
 export interface Prefecture {
     name: string;
+    en: string;
+    ja: string;
+    region: string;
     videos: Video[];
 }
 
 export function createCatalog(entries: Video[]) {
     const catalog = new Map<string, Prefecture>();
-    for (const [id, name] of Object.entries(names)) {
-        catalog.set(id, { name, videos: [] });
+    for (const [id, metadata] of Object.entries(names)) {
+        catalog.set(id, { ...metadata, videos: [] });
     }
 
     const ids = new Set<string>();
     for (const entry of entries) {
         const { id, title, prefectures } = entry;
+        if (!Number.isFinite(Date.parse(entry.publishedAt))) throw new Error(`Invalid publication date: ${id}`);
         if (!/^[\w-]{11}$/.test(id) || !title.trim() || ids.has(id)) {
             throw new Error(`Invalid or duplicate video: ${id}`);
         }
@@ -43,3 +48,7 @@ export function createCatalog(entries: Video[]) {
 }
 
 export const { catalog, statistics } = createCatalog(videos);
+export const releases = [...videos].sort((a, b) => Date.parse(a.publishedAt) - Date.parse(b.publishedAt));
+export const releaseDate = new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Tokyo',
+});

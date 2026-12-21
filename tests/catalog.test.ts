@@ -19,7 +19,7 @@ test('each SVG region has exactly one catalog entry', () => {
 test('statistics match the catalog and count a shared episode once', () => {
     assert.equal(statistics.totalVideos, videos.length);
     assert.equal(statistics.totalPrefectures, new Set(videos.flatMap(v => v.prefectures)).size);
-    const shared = { id: 'aefbNT6BJIw', title: 'Shared', prefectures: ['shizuoka', 'yamanashi'] };
+    const shared = { ...videos[0], prefectures: ['shizuoka', 'yamanashi'] };
     const result = createCatalog([shared]);
     assert.deepEqual(result.statistics, { totalVideos: 1, totalPrefectures: 2 });
     assert.deepEqual(result.catalog.get('tokyo')?.videos, []);

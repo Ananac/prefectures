@@ -76,6 +76,11 @@ export function initializeZoom(svg: SVGSVGElement, layer: SVGGElement, onGesture
     };
 
     return {
+        overview() {
+            const saved = automatic ? undefined : zoomTransform(svg);
+            move(zoomIdentity);
+            return () => move(saved);
+        },
         current: () => automatic ? undefined : zoomTransform(svg),
         move,
         focus(region: SVGGElement, sheetTop: number) {

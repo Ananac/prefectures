@@ -62,7 +62,7 @@ test('switch between an anchored card and a sheet while open', async ({ page }) 
     await expect(page.locator('dialog.sheet')).toBeVisible();
     await checkBounds(page);
     await page.setViewportSize({ width: 1366, height: 768 });
-    await expect(page.locator('dialog:not(.sheet)')).toBeVisible();
+    await expect(page.locator('.prefecture-popup:not(.sheet)')).toBeVisible();
     await checkBounds(page);
     await page.locator('h1').click();
     await expect(page.getByRole('dialog')).toBeHidden();
@@ -106,7 +106,7 @@ test.describe('touch layout', () => {
         const caption = (await link.locator('.preview-title').boundingBox())!;
         const bounds = (await link.boundingBox())!;
         expect(caption.y + caption.height).toBeLessThanOrEqual(bounds.y + bounds.height);
-        const header = (await page.locator('.popup-header').boundingBox())!;
+        const header = (await page.locator('.sheet .popup-header').boundingBox())!;
         const session = await page.context().newCDPSession(page);
         const point = { x: header.x + 50, y: header.y + 15 };
         await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });

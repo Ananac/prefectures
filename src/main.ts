@@ -1,9 +1,11 @@
 import { initializeMap } from './map/map';
 import { playIntro } from './effects/intro';
 import { initializeSeasons } from './effects/seasons';
+import { initializeExplorer } from './components/explorer';
 
-initializeMap();
-playIntro();
+const map = initializeMap();
+initializeExplorer(map);
+if (!location.hash) playIntro();
 initializeSeasons();
 
 // Torii click: show inline label briefly then fade

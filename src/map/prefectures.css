@@ -17,13 +17,26 @@
 #japan-map .boundary-line { pointer-events: none; }
 
 .prefecture {
+    cursor: pointer;
     transition: fill 220ms ease, stroke 180ms ease, opacity 200ms ease;
 }
 
 .prefecture.has-video {
     fill: #ffe8e8;
     stroke: var(--primary);
-    cursor: pointer;
+}
+.prefecture[data-level="1"] { fill: #ffe0cf; }
+.prefecture[data-level="2"] { fill: #ffac89; }
+.prefecture[data-level="3"] { fill: #f06955; }
+.prefecture[data-level="4"] { fill: #bc2435; }
+.prefecture.excluded {
+    opacity: 0.13;
+    pointer-events: none;
+}
+.prefecture.latest {
+    fill: #ffb244;
+    stroke: var(--primary-dark);
+    stroke-width: 2;
 }
 
 .prefecture.has-video.pending {
@@ -37,13 +50,13 @@
         stroke: var(--secondary);
         stroke-width: 2;
     }
-    .prefecture.has-video:hover { fill: #ffcbcb; }
+    .prefecture.has-video[data-level=""]:not(.latest):hover { fill: #ffcbcb; }
 }
 
-#japan-map:has(.selected) .prefecture:not(.selected) { opacity: 0.5; }
+#japan-map:has(.selected) .prefecture:not(.selected, .excluded) { opacity: 0.5; }
 
-.prefecture:focus-visible,
-.prefecture.has-video.selected {
+#japan-map .prefecture:focus-visible,
+#japan-map .prefecture.selected {
     fill: var(--primary);
     stroke: var(--primary-dark);
     outline: none;

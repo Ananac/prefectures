@@ -1,5 +1,5 @@
 import { autoUpdate, computePosition, flip, offset, shift, type ReferenceElement } from '@floating-ui/dom';
-import type { Prefecture } from '../catalog';
+import { releaseDate, type Prefecture } from '../catalog';
 
 const tooltip = document.getElementById('tooltip')!;
 const sheet = matchMedia('(max-width: 48rem), (max-height: 30rem) and (pointer: coarse)');
@@ -38,9 +38,12 @@ export function hideTooltip() {
 
 function renderVideos(popup: HTMLDialogElement, data: Prefecture) {
     popup.querySelector('h2')!.textContent = data.name;
+    popup.querySelector('.visit-stamp')!.toggleAttribute('hidden', !data.videos.length);
+    popup.querySelector('.place-details')!.textContent = [data.ja, data.en, data.region].join(' · ');
     const previews = popup.querySelector('.previews')!;
     previews.replaceChildren();
-    for (const { id, title } of data.videos) {
+    if (!data.videos.length) previews.textContent = 'Пока нет выпусков';
+    for (const { id, title, publishedAt } of data.videos) {
         const link = document.createElement('a');
         link.className = 'preview';
         link.href = `https://www.youtube.com/watch?v=${id}`;
@@ -54,13 +57,17 @@ function renderVideos(popup: HTMLDialogElement, data: Prefecture) {
         const caption = document.createElement('span');
         caption.className = 'preview-title';
         caption.textContent = title;
+        const date = document.createElement('time');
+        date.dateTime = publishedAt;
+        date.textContent = releaseDate.format(new Date(publishedAt));
+        caption.append(date);
         link.append(image, caption);
         previews.append(link);
     }
     previews.scrollTop = 0;
 }
 
-export function createPopup() {
+export function createPopup(onClose: (id: string) => void) {
     const popup = document.querySelector<HTMLDialogElement>('.prefecture-popup')!;
     const header = popup.querySelector<HTMLElement>('.popup-header')!;
     let active: SVGGElement | undefined;
@@ -77,6 +84,7 @@ export function createPopup() {
         popup.close();
         if (returnToMap) restore?.();
         restore = undefined;
+        onClose(active.id);
         active = undefined;
         swipeStart = undefined;
     }
@@ -95,7 +103,7 @@ export function createPopup() {
     document.addEventListener('click', event => {
         const target = event.target;
         if (!active || !(target instanceof Element)) return;
-        if (target === popup || !target.closest('.prefecture-popup, .has-video, .map-zoom-controls')) close();
+        if (target === popup || !target.closest('.prefecture-popup, .prefecture, .map-zoom-controls, .map-tools, .explorer')) close();
     });
 
     header.addEventListener('pointerdown', event => {
