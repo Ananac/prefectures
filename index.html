@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Префектуры Японии — Видео YouTube</title>
     <link rel="icon" type="image/png" href="4.png">
     <link rel="apple-touch-icon" href="4.png">
@@ -14,9 +14,6 @@
 <body>
     <div class="background-pattern"></div>
     <div class="background-decor"></div>
-    <div id="torii" class="torii" aria-label="Torii">
-        <span class="torii-label">Джапанист база</span>
-    </div>
     <header>
         <div class="header-content">
             <h1>Проект 47 префектур <span class="stamp-wrap"><span class="title-stamp" aria-hidden="true">都道府県</span><span class="title-under"><img src="4.png" alt="" class="title-icon"/></span><span class="stamp-label">Здравствуйте, друзья мои!</span></span></h1>
@@ -46,9 +43,11 @@
                     </svg>
                 </a>
             </nav>
-            <div class="map-wrapper">
-                <div class="map-zoom-container">
-                    <object id="japan-map-object" data="japan-map-real.svg" type="image/svg+xml"></object>
+            <div class="map-area">
+                <div class="map-wrapper">
+                    <div class="map-zoom-container">
+                        <object id="japan-map-object" data="japan-map-real.svg" type="image/svg+xml"></object>
+                    </div>
                 </div>
             </div>
 
@@ -63,8 +62,9 @@
                         <span class="stat-label" id="prefecture-word">Префектуры</span>
                     </div>
                 </div>
-
-
+                <div id="torii" class="torii" aria-label="Torii">
+                    <span class="torii-label">Джапанист база</span>
+                </div>
             </div>
         </div>
     </main>

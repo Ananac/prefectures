@@ -14,7 +14,7 @@ function viewportPoint(event: MouseEvent) {
     };
 }
 
-function calculatePopupPosition(e: MouseEvent, popup: HTMLElement) {
+function calculatePopupPosition(x: number, y: number, popup: HTMLElement) {
     const visualViewport = window.visualViewport || {
         width: window.innerWidth,
         height: window.innerHeight,
@@ -23,13 +23,18 @@ function calculatePopupPosition(e: MouseEvent, popup: HTMLElement) {
         scale: 1
     };
 
-    const { x, y } = viewportPoint(e);
     const margin = 8;
     const gap = 10;
 
     // Apply zoom-aware max dimensions
     const maxWidth = Math.min(300, visualViewport.width - margin * 2);
-    const maxHeight = visualViewport.height - margin * 2 - 80;
+    const rail = document.querySelector<HTMLElement>('.sns-rail')!;
+    const bottom = visualViewport.offsetTop + visualViewport.height;
+    const availableBottom = getComputedStyle(rail).position === 'fixed'
+        ? Math.min(bottom, rail.getBoundingClientRect().top)
+        : bottom;
+    const vh = availableBottom - visualViewport.offsetTop;
+    const maxHeight = vh - margin * 2;
     popup.style.maxWidth = `${maxWidth}px`;
     popup.style.maxHeight = `${maxHeight}px`;
     popup.style.overflowY = 'auto';
@@ -42,7 +47,6 @@ function calculatePopupPosition(e: MouseEvent, popup: HTMLElement) {
     popup.style.visibility = '';
 
     const vw = visualViewport.width;
-    const vh = visualViewport.height;
     const offsetX = visualViewport.offsetLeft || 0;
     const offsetY = visualViewport.offsetTop || 0;
 
@@ -118,11 +122,29 @@ export function showPopup(event: MouseEvent, data: Prefecture, svgDoc: Document)
         previews.append(link);
     }
     document.body.append(popup);
-    calculatePopupPosition(event, popup);
-
     const controller = new AbortController();
     const { signal } = controller;
+    // Keep the selected point relative to the map across orientation changes.
+    const fractionX = event.clientX / object.clientWidth;
+    const fractionY = event.clientY / object.clientHeight;
+    const position = () => {
+        const bounds = object.getBoundingClientRect();
+        calculatePopupPosition(
+            bounds.left + fractionX * bounds.width,
+            bounds.top + fractionY * bounds.height,
+            popup
+        );
+    };
+    position();
+    // Late fonts and preview images can change the card after the first layout.
+    const observer = new ResizeObserver(position);
+    observer.observe(popup);
+    observer.observe(object);
+    window.addEventListener('resize', position, { signal });
+    window.visualViewport?.addEventListener('resize', position, { signal });
+    window.visualViewport?.addEventListener('scroll', position, { signal });
     const close = () => {
+        observer.disconnect();
         controller.abort();
         popup.remove();
         closePopup = undefined;
