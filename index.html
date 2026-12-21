@@ -45,8 +45,11 @@
             </nav>
             <div class="map-area">
                 <div class="map-wrapper">
-                    <div class="map-zoom-container">
-                        <object id="japan-map-object" data="japan-map-real.svg" type="image/svg+xml"></object>
+                    <div id="japan-map"></div>
+                    <div class="map-zoom-controls" role="group" aria-label="Масштаб карты">
+                        <button class="zoom-btn zoom-in" aria-label="Приблизить" title="Приблизить">+</button>
+                        <button class="zoom-btn zoom-out" aria-label="Отдалить" title="Отдалить" disabled>−</button>
+                        <button class="zoom-btn zoom-reset" aria-label="Сбросить масштаб" title="Сбросить масштаб" disabled>⊙</button>
                     </div>
                 </div>
             </div>
@@ -69,7 +72,14 @@
         </div>
     </main>
 
-    <div class="tooltip" id="tooltip"></div>
+    <div id="tooltip" aria-hidden="true"></div>
+    <dialog class="prefecture-popup" aria-labelledby="prefecture-title">
+        <div class="popup-header">
+            <h2 id="prefecture-title"></h2>
+            <button class="close" aria-label="Закрыть" autofocus>×</button>
+        </div>
+        <div class="previews"></div>
+    </dialog>
 
     <script type="module" src="./src/main.ts"></script>
 </body>

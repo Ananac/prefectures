@@ -1,110 +1,45 @@
+import { autoUpdate, computePosition, flip, offset, shift, type ReferenceElement } from '@floating-ui/dom';
 import type { Prefecture } from '../catalog';
-import { getMapTransform } from '../map/zoom';
 
 const tooltip = document.getElementById('tooltip')!;
-const object = document.getElementById('japan-map-object')!;
+const sheet = matchMedia('(max-width: 48rem), (max-height: 30rem) and (pointer: coarse)');
 
-// Mouse coordinates come from the embedded SVG viewport before zoom.
-function viewportPoint(event: MouseEvent) {
-    const bounds = object.getBoundingClientRect();
-    const scale = getMapTransform().a;
-    return {
-        x: bounds.left + event.clientX * scale,
-        y: bounds.top + event.clientY * scale
-    };
+async function position(reference: ReferenceElement, element: HTMLElement) {
+    const { x, y } = await computePosition(reference, element, {
+        strategy: 'fixed',
+        placement: 'right',
+        middleware: [offset(12), flip({ padding: 10 }), shift({ padding: 10, crossAxis: true })],
+    });
+    if (element.classList.contains('sheet')) return;
+    element.style.left = `${x}px`;
+    element.style.top = `${y}px`;
 }
 
-function calculatePopupPosition(x: number, y: number, popup: HTMLElement) {
-    const visualViewport = window.visualViewport || {
-        width: window.innerWidth,
-        height: window.innerHeight,
-        offsetLeft: 0,
-        offsetTop: 0,
-        scale: 1
-    };
+let hovered: Prefecture | undefined;
 
-    const margin = 8;
-    const gap = 10;
-
-    // Apply zoom-aware max dimensions
-    const maxWidth = Math.min(300, visualViewport.width - margin * 2);
-    const rail = document.querySelector<HTMLElement>('.sns-rail')!;
-    const bottom = visualViewport.offsetTop + visualViewport.height;
-    const availableBottom = getComputedStyle(rail).position === 'fixed'
-        ? Math.min(bottom, rail.getBoundingClientRect().top)
-        : bottom;
-    const vh = availableBottom - visualViewport.offsetTop;
-    const maxHeight = vh - margin * 2;
-    popup.style.maxWidth = `${maxWidth}px`;
-    popup.style.maxHeight = `${maxHeight}px`;
-    popup.style.overflowY = 'auto';
-
-    // Measure popup size
-    popup.style.visibility = 'hidden';
-    popup.style.left = '0px';
-    popup.style.top = '0px';
-    const card = popup.getBoundingClientRect();
-    popup.style.visibility = '';
-
-    const vw = visualViewport.width;
-    const offsetX = visualViewport.offsetLeft || 0;
-    const offsetY = visualViewport.offsetTop || 0;
-
-    // Try placements: right, left, below, above
-    const candidates = [
-        { left: x + gap, top: y - card.height / 2 },
-        { left: x - card.width - gap, top: y - card.height / 2 },
-        { left: x - card.width / 2, top: y + gap },
-        { left: x - card.width / 2, top: y - card.height - gap }
-    ];
-
-    let chosen = { left: x + gap, top: y + gap };
-    for (const c of candidates) {
-        const fitsHoriz = c.left >= (offsetX + margin) && (c.left + card.width) <= (offsetX + vw - margin);
-        const fitsVert = c.top >= (offsetY + margin) && (c.top + card.height) <= (offsetY + vh - margin);
-        if (fitsHoriz && fitsVert) {
-            chosen = c;
-            break;
-        }
+export function showTooltip(event: PointerEvent, data: Prefecture) {
+    if (hovered !== data) {
+        hovered = data;
+        const name = document.createElement('strong');
+        name.textContent = data.name;
+        const subtitle = document.createElement('span');
+        subtitle.textContent = data.videos.length ? `${data.videos.length} видео` : 'Пока нет видео';
+        tooltip.replaceChildren(name, subtitle);
+        tooltip.classList.add('active');
     }
-
-    // Fallback to viewport-centered if nothing fits
-    const nothingFits = (
-        (chosen.left < (offsetX + margin) || (chosen.left + card.width) > (offsetX + vw - margin)) ||
-        (chosen.top < (offsetY + margin) || (chosen.top + card.height) > (offsetY + vh - margin))
-    );
-    if (nothingFits) {
-        chosen.left = offsetX + (vw - card.width) / 2;
-        chosen.top = offsetY + (vh - card.height) / 2;
-    }
-
-    // Final clamping
-    const left = Math.min(
-        Math.max(offsetX + margin, chosen.left),
-        Math.max(offsetX + margin, offsetX + vw - card.width - margin)
-    );
-    const top = Math.min(
-        Math.max(offsetY + margin, chosen.top),
-        Math.max(offsetY + margin, offsetY + vh - card.height - margin)
-    );
-
-    popup.style.left = `${left}px`;
-    popup.style.top = `${top}px`;
+    const { clientX, clientY } = event;
+    void position({ getBoundingClientRect: () => new DOMRect(clientX, clientY, 0, 0) }, tooltip);
 }
 
-let closePopup: (() => void) | undefined;
+export function hideTooltip() {
+    hovered = undefined;
+    tooltip.classList.remove('active');
+}
 
-export function showPopup(event: MouseEvent, data: Prefecture, svgDoc: Document) {
-    closePopup?.();
-    hideTooltip();
-    const popup = document.createElement('div');
-    popup.className = 'prefecture-popup';
-    popup.innerHTML = `<div class="header" style="display:flex;align-items:center;gap:0.5rem;">
-        <div class="title"></div>
-        <button class="close" aria-label="Закрыть">×</button>
-    </div><div class="content previews"></div>`;
-    popup.querySelector('.title')!.textContent = data.name;
+function renderVideos(popup: HTMLDialogElement, data: Prefecture) {
+    popup.querySelector('h2')!.textContent = data.name;
     const previews = popup.querySelector('.previews')!;
+    previews.replaceChildren();
     for (const { id, title } of data.videos) {
         const link = document.createElement('a');
         link.className = 'preview';
@@ -113,78 +48,114 @@ export function showPopup(event: MouseEvent, data: Prefecture, svgDoc: Document)
         link.rel = 'noopener noreferrer';
         link.setAttribute('aria-label', title);
         const image = document.createElement('img');
+        image.addEventListener('error', () => { image.hidden = true; });
         image.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-        image.alt = title;
+        image.alt = '';
         const caption = document.createElement('span');
         caption.className = 'preview-title';
         caption.textContent = title;
         link.append(image, caption);
         previews.append(link);
     }
-    document.body.append(popup);
-    const controller = new AbortController();
-    const { signal } = controller;
-    // Keep the selected point relative to the map across orientation changes.
-    const fractionX = event.clientX / object.clientWidth;
-    const fractionY = event.clientY / object.clientHeight;
-    const position = () => {
-        const bounds = object.getBoundingClientRect();
-        calculatePopupPosition(
-            bounds.left + fractionX * bounds.width,
-            bounds.top + fractionY * bounds.height,
-            popup
-        );
-    };
-    position();
-    // Late fonts and preview images can change the card after the first layout.
-    const observer = new ResizeObserver(position);
-    observer.observe(popup);
-    observer.observe(object);
-    window.addEventListener('resize', position, { signal });
-    window.visualViewport?.addEventListener('resize', position, { signal });
-    window.visualViewport?.addEventListener('scroll', position, { signal });
-    const close = () => {
-        observer.disconnect();
-        controller.abort();
-        popup.remove();
-        closePopup = undefined;
-    };
-    closePopup = close;
-    popup.querySelector('.close')!.addEventListener('click', close, { signal });
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') close();
-    }, { signal });
-    document.addEventListener('click', e => {
-        if (!e.composedPath().includes(popup)) close();
-    }, { signal, capture: true });
-    svgDoc.addEventListener('click', close, { signal, capture: true });
+    previews.scrollTop = 0;
 }
 
-export function showTooltip(e: MouseEvent, data: Prefecture) {
-    const name = document.createElement('strong');
-    name.textContent = data.name;
-    const subtitle = document.createElement('span');
-    subtitle.style.cssText = 'color:#4b5563;font-size:0.8rem';
-    subtitle.textContent = data.videos.length ? `${data.videos.length} видео` : 'Пока нет видео';
-    tooltip.replaceChildren(name, document.createElement('br'), subtitle);
-    tooltip.classList.add('active');
-    moveTooltip(e);
-}
+export function createPopup() {
+    const popup = document.querySelector<HTMLDialogElement>('.prefecture-popup')!;
+    const header = popup.querySelector<HTMLElement>('.popup-header')!;
+    let active: SVGGElement | undefined;
+    let stopPositioning: (() => void) | undefined;
+    let restore: (() => void) | undefined;
+    let swipeStart: number | undefined;
 
-export function moveTooltip(e: MouseEvent) {
-    const { x, y } = viewportPoint(e);
-    const offset = 6;
-    let left = x + offset;
-    let top = y + offset;
-    // Keep tooltip within viewport bounds
-    const rect = tooltip.getBoundingClientRect();
-    const margin = 6;
-    if (left + rect.width > window.innerWidth - margin) left = x - rect.width - offset;
-    if (top + rect.height > window.innerHeight - margin) top = y - rect.height - offset;
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-}
+    function close(returnToMap = true) {
+        if (!active) return;
+        stopPositioning?.();
+        stopPositioning = undefined;
+        active.classList.remove('selected');
+        active.setAttribute('aria-expanded', 'false');
+        popup.close();
+        if (returnToMap) restore?.();
+        restore = undefined;
+        active = undefined;
+        swipeStart = undefined;
+    }
 
-export function hideTooltip() {
-    tooltip.classList.remove('active');
+    popup.querySelector('button')!.addEventListener('click', () => close());
+    popup.addEventListener('cancel', event => {
+        event.preventDefault();
+        close();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && active) {
+            event.preventDefault();
+            close();
+        }
+    });
+    document.addEventListener('click', event => {
+        const target = event.target;
+        if (!active || !(target instanceof Element)) return;
+        if (target === popup || !target.closest('.prefecture-popup, .has-video, .map-zoom-controls')) close();
+    });
+
+    header.addEventListener('pointerdown', event => {
+        if (!sheet.matches || !event.isPrimary || (event.target as Element).closest('button')) return;
+        swipeStart = event.clientY;
+        header.setPointerCapture(event.pointerId);
+    });
+    header.addEventListener('pointerup', event => {
+        if (swipeStart !== undefined && event.clientY - swipeStart > 48) close();
+        swipeStart = undefined;
+    });
+    header.addEventListener('pointercancel', () => { swipeStart = undefined; });
+    // A swipe on the handle must not start a browser fling that consumes the next tap.
+    header.addEventListener('touchmove', event => {
+        if (swipeStart !== undefined && event.cancelable) event.preventDefault();
+    }, { passive: false });
+
+    function open(region: SVGGElement, data: Prefecture, focus: (top: number) => void, reset: () => void) {
+        close(false);
+        active = region;
+        hideTooltip();
+        region.classList.add('selected');
+        region.setAttribute('aria-expanded', 'true');
+        renderVideos(popup, data);
+
+        let stop: (() => void) | undefined;
+        function center() {
+            focus(popup.offsetTop);
+        }
+        function layout() {
+            stop?.();
+            stop = undefined;
+            popup.close();
+            popup.style.removeProperty('left');
+            popup.style.removeProperty('top');
+            popup.classList.toggle('sheet', sheet.matches);
+            if (sheet.matches) {
+                restore = reset;
+                popup.showModal();
+                center();
+            } else {
+                restore?.();
+                restore = undefined;
+                popup.show();
+                stop = autoUpdate(region, popup, () => void position(region, popup), { animationFrame: true });
+            }
+        }
+        layout();
+        const observer = new ResizeObserver(() => {
+            if (sheet.matches) center();
+        });
+        observer.observe(popup);
+        observer.observe(region.ownerSVGElement!);
+        sheet.addEventListener('change', layout);
+        stopPositioning = () => {
+            observer.disconnect();
+            sheet.removeEventListener('change', layout);
+            stop?.();
+        };
+    }
+
+    return { open, close, isOpen: () => !!active };
 }

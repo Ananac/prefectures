@@ -19,6 +19,9 @@ npm run dev
 | `npm run check` | Проверка типов |
 | `npm run build` | Проверка типов и сборка в `dist/` |
 | `npm run preview` | Локальный просмотр готовой сборки |
+| `npm run test:browser` | Проверка взаимодействия с картой в Playwright после сборки |
+
+Для браузерных тестов установите Chromium командой `npx playwright install chromium` или выберите установленный Edge через `$env:BROWSER_CHANNEL = 'msedge'` в PowerShell. Затем выполните `npm run build` и `npm run test:browser`. Тесты используют локальные изображения вместо запросов к YouTube.
 
 ## Добавление выпуска
 

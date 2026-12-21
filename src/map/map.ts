@@ -1,54 +1,59 @@
 import { catalog } from '../catalog';
-import { initializeZoomControls } from './zoom';
-import { showPopup, showTooltip, hideTooltip, moveTooltip } from '../components/overlays';
-import mapStyles from './prefectures.css?raw';
+import { createPopup, hideTooltip, showTooltip } from '../components/overlays';
+import { initializeZoom } from './zoom';
+import mapSource from '../../japan-map-real.svg?raw';
+import './prefectures.css';
 
 export function initializeMap() {
-    const object = document.querySelector<HTMLObjectElement>('#japan-map-object')!;
+    const doc = new DOMParser().parseFromString(mapSource, 'image/svg+xml');
+    const svg = document.importNode(doc.querySelector('svg')!, true);
+    const layer = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    layer.append(svg.querySelector('.svg-map')!);
+    svg.append(layer);
+    svg.setAttribute('aria-label', 'Префектуры Японии');
+    document.getElementById('japan-map')!.append(svg);
 
-    function attach() {
-        const doc = object.contentDocument;
-        const svg = doc?.querySelector('svg');
-        if (!doc || !svg) return;
+    const popup = createPopup();
+    const zoom = initializeZoom(svg, layer, () => {
+        hideTooltip();
+        popup.close(false);
+    });
 
-        const style = doc.createElementNS(svg.namespaceURI, 'style');
-        style.textContent = mapStyles;
-        svg.append(style);
-
-        for (const region of svg.querySelectorAll<SVGGElement>('.prefecture')) {
-            const id = Array.from(region.classList).find(key => catalog.has(key));
-            if (!id) continue;
-            const data = catalog.get(id)!;
-            const visited = data.videos.length > 0;
-
-            region.id = id;
-            region.dataset.name = data.name;
-            region.classList.toggle('has-video', visited);
-            region.style.cursor = visited ? 'pointer' : 'default';
-            if (visited) {
-                region.setAttribute('fill', '#FFE8E8');
-                region.setAttribute('stroke', '#C1121F');
-                region.addEventListener('click', event => {
-                    event.preventDefault();
-                    showPopup(event, data, doc);
-                });
-            }
-            region.addEventListener('mouseenter', event => {
-                region.classList.add('hovered');
+    for (const region of layer.querySelectorAll<SVGGElement>('.prefecture')) {
+        const id = Array.from(region.classList).find(key => catalog.has(key));
+        if (!id) continue;
+        const data = catalog.get(id)!;
+        region.id = id;
+        region.querySelector('title')?.remove();
+        region.addEventListener('pointermove', event => {
+            if (event.pointerType !== 'touch' && !event.buttons && !popup.isOpen()) {
                 showTooltip(event, data);
-            });
-            region.addEventListener('mousemove', moveTooltip);
-            region.addEventListener('mouseleave', () => {
-                region.classList.remove('hovered');
-                hideTooltip();
-            });
-        }
-        initializeZoomControls(object, svg);
-    }
+            }
+        });
+        region.addEventListener('pointerleave', hideTooltip);
+        if (!data.videos.length) continue;
 
-    if (object.contentDocument?.querySelector('svg') && object.contentDocument.readyState === 'complete') {
-        attach();
-    } else {
-        object.addEventListener('load', attach, { once: true });
+        region.classList.add('has-video');
+        region.setAttribute('role', 'button');
+        region.setAttribute('tabindex', '0');
+        region.setAttribute('aria-label', data.name);
+        region.setAttribute('aria-haspopup', 'dialog');
+        region.setAttribute('aria-expanded', 'false');
+
+        const activate = () => {
+            if (region.classList.contains('selected')) {
+                popup.close();
+                return;
+            }
+            const initial = zoom.current();
+            popup.open(region, data, top => zoom.focus(region, top), () => zoom.move(initial));
+        };
+        region.addEventListener('click', activate);
+        region.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                activate();
+            }
+        });
     }
 }
