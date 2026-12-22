@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inferPrefecture } from '../src/twitch-location.ts';
+import worker from '../worker/twitch.ts';
 
 test('stream title suggests a prefecture only for an unambiguous match', () => {
     assert.equal(inferPrefecture("Santa cycling day 4! | Today's goal is Kyoto! | !yt !vpn !esim !map"), 'kyoto');
@@ -13,8 +14,7 @@ test('stream title suggests a prefecture only for an unambiguous match', () => {
 });
 
 test('worker caches only public metadata, retries 401 and separates channels', async t => {
-    const entry = '../worker/twitch.js';
-    const worker = (await import(entry)).default;
+    const rtirl = { available: false, prefecture: null };
     const store = new Map<string, Response>();
     const cache = {
         match: (key: Request) => store.get(key.url)?.clone(),
@@ -41,13 +41,14 @@ test('worker caches only public metadata, retries 401 and separates channels', a
     const env = { TWITCH_CLIENT_ID: 'test', TWITCH_CLIENT_SECRET: 'secret', TWITCH_CHANNEL: 'robcdee' };
     const request = (suffix = '') => worker.fetch(new Request('https://worker.example/twitch/status' + suffix), env, { waitUntil() {} });
     const live = await request();
-    assert.equal(live.headers.get('Cache-Control'), 'public, max-age=60');
-    assert.deepEqual(await live.json(), { live: true, channel: 'robcdee', title: 'Kyoto', viewers: 42, category: 'IRL', startedAt: '2026-12-22T01:57:00Z' });
+    assert.equal(live.headers.get('Cache-Control'), 'no-store');
+    assert.equal([...store.values()][0].headers.get('Cache-Control'), 'public, max-age=60');
+    assert.deepEqual(await live.json(), { live: true, channel: 'robcdee', title: 'Kyoto', viewers: 42, category: 'IRL', startedAt: '2026-12-22T01:57:00Z', rtirl });
     assert.match(calls[3], /user_login=robcdee/);
     await request('?channel=other');
     assert.equal(calls.length, 4);
     env.TWITCH_CHANNEL = '';
-    assert.deepEqual(await (await request()).json(), { live: false, channel: 'jeckon' });
+    assert.deepEqual(await (await request()).json(), { live: false, channel: 'jeckon', rtirl });
     assert.match(calls[4], /user_login=jeckon/);
     store.clear();
     assert.equal((await request()).status, 502);

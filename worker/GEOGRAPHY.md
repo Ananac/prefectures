@@ -1,6 +1,6 @@
 # Prefecture lookup
 
-The offline prototype in `geography.ts` takes a boundary dataset once via
+The offline lookup in `geography.ts` takes a boundary dataset once via
 `createLookup(boundaries)`. The returned function takes latitude first and
 longitude second, in decimal degrees. It returns a catalog key or `null` for
 unmatched points, polygon edges, ambiguous overlaps and invalid inputs.

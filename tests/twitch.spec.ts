@@ -5,6 +5,53 @@ test.beforeEach(async ({ page }) => {
     await page.route('https://**/*', route => route.abort());
 });
 
+for (const width of [1280, 390]) {
+    test(`LIVE follows RTIRL updates and identifies title fallback at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        const data = { live: true, channel: 'jeckon', title: 'Киото', category: 'IRL', viewers: 42,
+            startedAt: '2026-12-22T01:57:15Z', rtirl: { available: true, prefecture: 'tokyo' as string | null } };
+        await page.route('**/twitch/status', route => route.fulfill({
+            headers: { 'Access-Control-Allow-Origin': '*' }, json: data,
+        }));
+        await page.goto('/');
+        const pin = page.locator('#live-pin');
+        const label = page.locator('#stream-location');
+        const refresh = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await expect(page.locator('#tokyo')).toHaveClass(/on-air/);
+        await expect(pin).toHaveAccessibleName(/RTIRL.*Токио/);
+        await pin.click();
+        await expect(label).toHaveText('По данным RTIRL · Токио');
+        const start = await pin.boundingBox();
+        data.rtirl.prefecture = 'osaka';
+        await refresh();
+        await expect(page.locator('#osaka')).toHaveClass(/on-air/);
+        await expect(page.locator('#tokyo')).not.toHaveClass(/on-air/);
+        await expect(label).toHaveText('По данным RTIRL · Осака');
+        expect((await pin.boundingBox())!.x).not.toEqual(start!.x);
+        expect(await pin.evaluate(el => el.getAnimations().length)).toEqual(0);
+        data.rtirl.prefecture = null;
+        await refresh();
+        await expect(pin).toBeHidden();
+        await expect(label).toBeEmpty();
+        await expect(page.locator('#stream')).toBeVisible();
+        data.rtirl.available = false;
+        await refresh();
+        await expect(page.locator('#kyoto')).toHaveClass(/on-air/);
+        await expect(label).toHaveText('По названию эфира · Киото');
+        data.rtirl = { available: true, prefecture: 'kyoto' };
+        await refresh();
+        await expect(label).toHaveText('По данным RTIRL · Киото');
+        data.rtirl.prefecture = 'unknown';
+        await refresh();
+        await expect(pin).toBeHidden();
+        await expect(page.locator('#twitch')).toHaveClass(/on-air/);
+        data.live = false;
+        await refresh();
+        await expect(page.locator('#stream')).toBeHidden();
+        await expect(page.locator('.prefecture.on-air')).toHaveCount(0);
+    });
+}
+
 test('normal page follows the Worker channel and ignores ambiguous locations', async ({ page }) => {
     await page.route('**/twitch/status', route => route.fulfill({
         headers: { 'Access-Control-Allow-Origin': '*' },
@@ -23,10 +70,11 @@ test('normal page follows the Worker channel and ignores ambiguous locations', a
 
 test('live effects follow status, zoom, history and motion settings without a notification', async ({ page }) => {
     let online = false;
+    let prefecture = 'kyoto';
     await page.route('**/twitch/status', route => route.fulfill({
         headers: { 'Access-Control-Allow-Origin': '*' },
         json: online ? { live: true, channel: 'jeckon', title: 'Киото', category: 'IRL',
-            viewers: 42, startedAt: '2026-12-22T01:57:15Z' } : { live: false },
+            viewers: 42, startedAt: '2026-12-22T01:57:15Z', rtirl: { available: true, prefecture } } : { live: false },
     }));
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1200, height: 800 });
@@ -41,6 +89,13 @@ test('live effects follow status, zoom, history and motion settings without a no
     await expect(stamp).toHaveCSS('animation-name', 'live-flip');
     await expect(page.locator('#stream')).toBeHidden();
     await expect(waves).toBeVisible();
+    const pin = page.locator('#live-pin');
+    const from = (await pin.boundingBox())!.x;
+    prefecture = 'tokyo';
+    await refresh();
+    await expect(page.locator('#tokyo')).toHaveClass(/on-air/);
+    await pin.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+    expect((await pin.boundingBox())!.x).toBeGreaterThan(from);
     const start = (await waves.boundingBox())!.width;
     await page.locator('.zoom-in').click();
     await expect.poll(async () => (await waves.boundingBox())?.width ?? 0).toBeGreaterThan(start);

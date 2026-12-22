@@ -10,6 +10,7 @@ interface Stream {
     category: string;
     startedAt: string;
     viewers: number;
+    rtirl?: { available: boolean; prefecture: string | null };
 }
 
 export function initializeTwitch(pins: MapPins) {
@@ -27,8 +28,10 @@ export function initializeTwitch(pins: MapPins) {
     const panel = byId('stream');
     const preview = byId('stream-preview') as HTMLImageElement;
     const mobile = matchMedia('(max-width: 48rem), (pointer: coarse)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let stream: Stream | undefined;
     let region: string | undefined;
+    let triggerElement: HTMLElement | undefined;
     let removePin: (() => void) | undefined;
     let stopPosition: (() => void) | undefined;
     let clock: number;
@@ -43,6 +46,7 @@ export function initializeTwitch(pins: MapPins) {
 
     function open(trigger: HTMLElement) {
         if (!stream) return;
+        triggerElement = trigger;
         clearTimeout(closeTimer);
         panel.showPopover();
         stopPosition?.();
@@ -66,6 +70,7 @@ export function initializeTwitch(pins: MapPins) {
     preview.onerror = () => { preview.hidden = true; };
     panel.addEventListener('toggle', () => {
         if (panel.matches(':popover-open')) return;
+        triggerElement = undefined;
         stopPosition?.();
         clearInterval(clock);
     });
@@ -96,22 +101,44 @@ export function initializeTwitch(pins: MapPins) {
         link.classList.toggle('on-air', !!next);
         link.href = panel.querySelector('a')!.href = 'https://www.twitch.tv/' + channel;
         link.setAttribute('aria-label', next ? 'Twitch · ' + channel + ' в эфире' : 'Twitch');
-        const id = next && inferPrefecture(next.title);
+        // A public fix outside the known polygons must not be replaced by a title guess.
+        const rtirl = channel === 'jeckon' && next?.rtirl?.available === true;
+        const key = next?.rtirl?.prefecture;
+        const id = rtirl ? (key && catalog.has(key) ? key : undefined) : next && inferPrefecture(next.title);
         if (id !== region) {
+            const animate = rtirl && pin.dataset.source === 'rtirl' && !pin.hidden && !reduced.matches;
+            const previous = animate ? pin.getBoundingClientRect() : undefined;
+            pin.getAnimations().forEach(animation => animation.cancel());
             removePin?.();
             region = id;
             removePin = id ? pins.attach(id, pin, true) : undefined;
+            if (previous && !pin.hidden) {
+                const current = pin.getBoundingClientRect();
+                pin.animate([
+                    { translate: `${previous.x - current.x}px ${previous.y - current.y}px` },
+                    { translate: '0px 0px' },
+                ], { duration: 420, easing: 'ease-in-out' });
+            }
+            if (next && pin.hidden && triggerElement === pin && panel.matches(':popover-open')) open(link);
+        }
+        const place = id && catalog.get(id)?.name;
+        const source = rtirl ? 'По данным RTIRL' : 'По названию эфира';
+        const location = place ? source + ' · ' + place : '';
+        byId('stream-location').textContent = location;
+        if (place) {
+            pin.dataset.source = rtirl ? 'rtirl' : 'title';
+            pin.setAttribute('aria-label', 'Эфир Twitch · ' + location);
+        } else {
+            delete pin.dataset.source;
+            pin.removeAttribute('aria-label');
         }
         if (!next) {
             panel.hidePopover();
             return;
         }
-        const place = id && catalog.get(id)?.name;
-        if (place) pin.setAttribute('aria-label', 'Эфир Twitch · ' + place);
         byId('stream-label').textContent = demo ? 'ДЕМО · В ЭФИРЕ' : channel + ' · В ЭФИРЕ';
         byId('stream-title').textContent = next.title;
         byId('stream-details').textContent = [next.category, 'Смотрят ' + next.viewers.toLocaleString('ru')].filter(Boolean).join(' · ');
-        byId('stream-location').textContent = place ? 'По названию эфира · ' + place : '';
     }
 
     if (demo) {
