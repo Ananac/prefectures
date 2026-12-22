@@ -18,13 +18,14 @@ def description(video_id):
                 page = response.read().decode()
             # Public descriptions can be in the page metadata even when the
             # video player itself isn't available on a hosted runner.
-            if '"videoDetails":' not in page:
+            details = page.partition('"videoDetails":')[2].lstrip()
+            data = json.JSONDecoder().raw_decode(details)[0] if details else {}
+            if not data.get("videoId") or "shortDescription" not in data:
                 info = json.JSONDecoder().raw_decode(page.split('"videoSecondaryInfoRenderer":', 1)[1].lstrip())[0]
                 owner = info["owner"]["videoOwnerRenderer"]["navigationEndpoint"]["browseEndpoint"]["browseId"]
                 if owner != "UC3di-sghKFACAaBn0O72xHg" or video_id not in page:
                     raise ValueError("Unexpected channel")
                 return info.get("attributedDescription", {}).get("content", "")
-            data = json.JSONDecoder().raw_decode(page.split('"videoDetails":', 1)[1].lstrip())[0]
             if data["videoId"] != video_id or data["channelId"] != "UC3di-sghKFACAaBn0O72xHg":
                 raise ValueError("Unexpected video or channel")
             return data["shortDescription"]
