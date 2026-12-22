@@ -20,11 +20,16 @@ const locations = Object.entries(names).map(([id, place]) => ({
     ja: place.ja,
 }));
 
-export function inferPrefecture(title: string) {
+export function matchPrefectures(title: string) {
     // 東京都 contains 京都, but refers to Tokyo alone.
     const text = normalize(title).replaceAll('東京都', '東京');
     const words = new Set(text.split(/[^\p{Script=Latin}\p{Script=Cyrillic}]+/u));
     const matches = locations.filter(place => text.includes(place.ja) ||
         place.words.some(word => /\p{Script=Han}/u.test(word) ? text.includes(word) : words.has(word)));
-    return matches.length === 1 ? matches[0].id : undefined;
+    return matches.map(place => place.id);
+}
+
+export function inferPrefecture(title: string) {
+    const matches = matchPrefectures(title);
+    return matches.length === 1 ? matches[0] : undefined;
 }
