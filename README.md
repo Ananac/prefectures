@@ -61,6 +61,22 @@ python scripts/fetch_videos_yt.py https://www.youtube.com/@Tjeckon/videos
 
 Скрипт перезаписывает только корневой [videos.json](videos.json). Это вспомогательная выгрузка без привязок к префектурам. Переносите выбранные выпуски в каталог вручную.
 
+## Статус Twitch
+
+Обычная страница получает статус с [Cloudflare Worker](https://prefectures-twitch.6ananas9.workers.dev/twitch/status). Канал задаётся в настройках Worker. На localhost есть два дополнительных режима проверки без Worker.
+
+- `/?twitch=robcdee` запрашивает текущий статус robcdee через сторонний DecAPI. При недоступности API или завершении эфира остаётся ссылка на канал.
+- `/?twitch=live` показывает пример эфира robcdee с Киото без запросов к API.
+
+Сайт проверяет статус раз в минуту при открытой вкладке. Маркер показывает единственную префектуру, упомянутую в заголовке или найденную по словарю городов. Он не подтверждает местоположение стримера и не влияет на статистику YouTube.
+
+### Подключение Worker
+
+1. Зарегистрируйте приложение в [Twitch Developer Console](https://dev.twitch.tv/console/apps). Нужны двухфакторная аутентификация и тип клиента Confidential. Для обязательного поля OAuth Redirect URL можно использовать `http://localhost:3000`. В потоке Client Credentials редирект не используется.
+2. Создайте Worker в Cloudflare Workers & Pages и замените исходный код шаблона содержимым [worker/twitch.js](worker/twitch.js). Опубликуйте Worker.
+3. Добавьте в настройках Worker два секрета `TWITCH_CLIENT_ID` и `TWITCH_CLIENT_SECRET`. Для проверки можно добавить текстовую переменную `TWITCH_CHANNEL=robcdee`. По умолчанию используется `jeckon`. Примените настройки и проверьте JSON по адресу `https://<имя>.<поддомен>.workers.dev/twitch/status`. Статус кешируется на 60 секунд.
+4. Адрес Worker проекта уже задан в коде. Чтобы использовать другой Worker, укажите его публичный URL с путём `/twitch/status` в переменной `VITE_TWITCH_STATUS_URL`. Локально задайте её в `.env.local` и перезапустите Vite. Для GitHub Pages используйте **Settings → Secrets and variables → Actions → Variables** и запустите сборку. Секреты Twitch храните только в Cloudflare.
+
 ## GitHub Pages
 
 Перед первой публикацией выберите **Settings → Pages → Build and deployment → Source → GitHub Actions**. Публикация исходной ветки напрямую не поддерживает TypeScript.
