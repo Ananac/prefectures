@@ -73,6 +73,25 @@ test('switch between an anchored card and a sheet while open', async ({ page }) 
 test.describe('touch layout', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
+    test('rapid taps apply both zoom steps without scaling the page', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        const scale = () => page.locator('#japan-map svg > g').evaluate(node =>
+            (node as SVGGElement).transform.baseVal.getItem(1).matrix.a);
+        const initial = await scale();
+        const viewport = () => page.evaluate(() => window.visualViewport!.scale);
+        const before = await viewport();
+        for (const [selector, target] of [['.zoom-in', initial * 1.4 ** 2], ['.zoom-out', initial]] as const) {
+            const button = page.locator(selector);
+            await expect(button).toHaveCSS('touch-action', 'manipulation');
+            const box = (await button.boundingBox())!;
+            const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+            await tap();
+            await tap();
+            await expect.poll(scale).toBeCloseTo(target, 4);
+            expect(await viewport()).toBe(before);
+        }
+    });
+
     test('fill the space between counters and navigation on tall phones', async ({ page }) => {
         await page.setViewportSize({ width: 430, height: 932 });
         const map = (await page.locator('.map-wrapper').boundingBox())!;

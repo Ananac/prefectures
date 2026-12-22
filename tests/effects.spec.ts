@@ -26,6 +26,25 @@ test('the greeting leaves the face and counters in view', async ({ page }) => {
     await expect(page.locator('.project-title')).toHaveCSS('opacity', '1');
 });
 
+test('Strong Zero stays clickable across the header on a 4K screen', async ({ page }) => {
+    await page.setViewportSize({ width: 3840, height: 2160 });
+    await page.goto('/?zero=1');
+    const can = page.locator('.zero-can');
+    const header = (await page.locator('header').boundingBox())!;
+    await can.evaluate(element => {
+        const [flight] = element.getAnimations();
+        flight.pause();
+        flight.currentTime = Number(flight.effect!.getComputedTiming().endTime) * .94;
+    });
+    const box = (await can.boundingBox())!;
+    expect(box.y).toBeGreaterThan(header.y);
+    expect(box.y + box.height).toBeLessThan(header.y + header.height);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('.zero-burst')).toBeVisible();
+    await page.locator('.stamp-wrap').click();
+    await expect(page.locator('.stamp-label')).toBeVisible();
+});
+
 for (const width of [1280, 390]) {
     test(`catching Strong Zero at ${width}px launches a temporary burst`, async ({ browser, baseURL }) => {
         const touch = width === 390;

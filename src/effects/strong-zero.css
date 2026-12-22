@@ -3,8 +3,8 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    z-index: 0;
 }
+.zero-flight:not(.across) { position: fixed; z-index: 11; }
 .zero-flight.across { z-index: 1; }
 .zero-burst { position: fixed; z-index: 20; }
 .zero-can, .zero-burst i {

@@ -61,12 +61,20 @@ export function initializeZoom(svg: SVGSVGElement, layer: SVGGElement, onGesture
         else map.transition().duration(420).call(behavior.transform, target);
     }
 
+    let pendingScale: number | undefined;
     function scale(factor: number) {
         automatic = false;
         onGesture();
+        // Count rapid taps from the previous destination, even mid-transition.
+        const target = Math.max(1, Math.min(maxScale, (pendingScale ?? zoomTransform(svg).k) * factor));
         map.interrupt();
-        if (reducedMotion.matches) map.call(behavior.scaleBy, factor);
-        else map.transition().duration(220).call(behavior.scaleBy, factor);
+        if (reducedMotion.matches) {
+            map.call(behavior.scaleTo, target);
+            return;
+        }
+        pendingScale = target;
+        map.transition().duration(220).call(behavior.scaleTo, target)
+            .on('end.buttons interrupt.buttons cancel.buttons', () => { pendingScale = undefined; });
     }
     plus.onclick = () => scale(1.4);
     minus.onclick = () => scale(1 / 1.4);

@@ -63,7 +63,9 @@ export function initializeStrongZero() {
         const panel = stats.getBoundingClientRect();
         const across = panel.bottom <= card.top;
         lane.className = across ? 'zero-flight across' : 'zero-flight';
-        main.prepend(lane);
+        // Vertical flights must clear the main stacking context and cross the header.
+        if (across) main.prepend(lane);
+        else document.body.append(lane);
         const { width, height, top } = lane.getBoundingClientRect();
         const left = Math.random() < .5;
         const side = left && card.left > 140 ? (card.left - 64) / 2
