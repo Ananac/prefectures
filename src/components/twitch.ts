@@ -1,3 +1,4 @@
+import type { MapPins } from '../map/pins';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { catalog } from '../catalog';
 import { inferPrefecture } from '../twitch-location';
@@ -11,58 +12,7 @@ interface Stream {
     viewers: number;
 }
 
-// Find a point inside a broad strip of land, even for groups with distant islands.
-function anchor(area: SVGGElement) {
-    let width = 0;
-    let best = new DOMPoint();
-    for (const shape of area.querySelectorAll<SVGGeometryElement>('polygon,path')) {
-        const box = shape.getBBox();
-        const dx = box.width / 32;
-        for (let row = 0; row < 32; row++) {
-            const y = box.y + (row + .5) * box.height / 32;
-            let run = 0;
-            for (let col = 0; col < 32; col++) {
-                const x = box.x + (col + .5) * dx;
-                run = shape.isPointInFill(new DOMPoint(x, y)) ? run + dx : 0;
-                if (run > width) {
-                    width = run;
-                    best = new DOMPoint(x - (run - dx) / 2, y);
-                }
-            }
-        }
-    }
-    return best;
-}
-
-function attachPin(area: SVGGElement, pin: HTMLButtonElement) {
-    const point = anchor(area);
-    const wrapper = pin.parentElement!;
-    const svg = area.ownerSVGElement!;
-    const timeline = document.getElementById('timeline')!;
-    const update = () => {
-        const rect = wrapper.getBoundingClientRect();
-        const { x, y } = point.matrixTransform(area.getScreenCTM()!);
-        pin.hidden = !timeline.hidden || area.classList.contains('excluded') ||
-            x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
-        area.classList.toggle('on-air', !pin.hidden);
-        pin.style.left = Math.max(30, Math.min(rect.width - 30, x - rect.left)) + 'px';
-        pin.style.top = Math.max(34, y - rect.top) + 'px';
-    };
-    const observer = new MutationObserver(update);
-    observer.observe(svg, { subtree: true, attributes: true, attributeFilter: ['transform', 'aria-disabled'] });
-    observer.observe(timeline, { attributes: true, attributeFilter: ['hidden'] });
-    const resize = new ResizeObserver(update);
-    resize.observe(svg);
-    update();
-    return () => {
-        resize.disconnect();
-        observer.disconnect();
-        area.classList.remove('on-air');
-        pin.hidden = true;
-    };
-}
-
-export function initializeTwitch() {
+export function initializeTwitch(pins: MapPins) {
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     const mode = local && new URLSearchParams(location.search).get('twitch');
     const demo = mode === 'live';
@@ -149,7 +99,7 @@ export function initializeTwitch() {
         if (id !== region) {
             removePin?.();
             region = id;
-            removePin = id ? attachPin(document.querySelector<SVGGElement>('#japan-map #' + id)!, pin) : undefined;
+            removePin = id ? pins.attach(id, pin, true) : undefined;
         }
         if (!next) {
             panel.hidePopover();

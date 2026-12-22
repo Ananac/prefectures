@@ -1,5 +1,6 @@
 import { autoUpdate, computePosition, flip, offset, shift, type ReferenceElement } from '@floating-ui/dom';
 import { releaseDate, type Prefecture } from '../catalog';
+import { isNewRelease } from './new-releases';
 
 const tooltip = document.getElementById('tooltip')!;
 const sheet = matchMedia('(max-width: 48rem), (max-height: 30rem) and (pointer: coarse)');
@@ -46,6 +47,7 @@ function renderVideos(popup: HTMLDialogElement, data: Prefecture) {
     for (const { id, title, publishedAt } of data.videos) {
         const link = document.createElement('a');
         link.className = 'preview';
+        link.classList.toggle('is-new', isNewRelease(id));
         link.href = `https://www.youtube.com/watch?v=${id}`;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';

@@ -1,14 +1,15 @@
 import { gsap } from 'gsap';
 import { updateStatistics } from '../components/statistics';
 
-export function playIntro() {
+export function playIntro(discoveries: Set<string>) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     updateStatistics();
     if (reduced.matches) return;
 
-    // SVG codes run from Hokkaido (01) to Okinawa (47).
+    // Reveal first visits last, as the progress counter reaches its new total.
     const regions = [...document.querySelectorAll<SVGGElement>('.prefecture.has-video')]
-        .sort((a, b) => Number(a.dataset.code) - Number(b.dataset.code));
+        .sort((a, b) => Number(discoveries.has(a.id)) - Number(discoveries.has(b.id))
+            || Number(a.dataset.code) - Number(b.dataset.code));
     const state = { fraction: 0 };
     let shown = 0;
     const controller = new AbortController();
@@ -19,7 +20,10 @@ export function playIntro() {
     });
 
     // Never leave an animated style on a region the visitor is interacting with.
-    const finish = () => timeline.progress(1);
+    const finish = () => {
+        controller.abort();
+        timeline.progress(1);
+    };
     document.addEventListener('pointerdown', finish, { signal, capture: true });
     document.addEventListener('keydown', finish, { signal });
     reduced.addEventListener('change', finish, { signal });
@@ -35,7 +39,14 @@ export function playIntro() {
             onUpdate: () => {
                 updateStatistics(state.fraction);
                 const count = Math.round(state.fraction * regions.length);
-                while (shown < count) regions[shown++].classList.remove('pending');
+                while (shown < count) {
+                    const region = regions[shown++];
+                    region.classList.remove('pending');
+                    if (discoveries.has(region.id) && !reduced.matches && !signal.aborted) {
+                        region.classList.add('discovered');
+                        region.addEventListener('animationend', () => region.classList.remove('discovered'), { once: true });
+                    }
+                }
             },
         }, 0.22);
 }

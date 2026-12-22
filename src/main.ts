@@ -3,12 +3,16 @@ import { playIntro } from './effects/intro';
 import { initializeSeasons } from './effects/seasons';
 import { initializeExplorer } from './components/explorer';
 import { initializeTwitch } from './components/twitch';
+import { initializeReleases } from './components/new-releases';
+import { createPins } from './map/pins';
 
 const map = initializeMap();
 initializeExplorer(map);
-if (!location.hash) playIntro();
+const pins = createPins();
+const discoveries = initializeReleases(pins, map.select);
+if (!location.hash) playIntro(discoveries);
 initializeSeasons();
-initializeTwitch();
+initializeTwitch(pins);
 
 // Torii click: show inline label briefly then fade
 const torii = document.getElementById('torii');
