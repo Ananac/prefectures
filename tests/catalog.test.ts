@@ -26,6 +26,9 @@ test('statistics match the catalog and count a shared episode once', () => {
 });
 
 test('retain manual assignments, including an episode without the series title', () => {
+    for (const key of ['kyoto', 'shiga']) {
+        assert.ok(catalog.get(key)?.videos.some(v => v.id === '3vPj0tZAM3Q'));
+    }
     for (const key of ['yamanashi', 'shizuoka']) {
         assert.ok(catalog.get(key)?.videos.some(v => v.id === 'aefbNT6BJIw'));
     }
