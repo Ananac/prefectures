@@ -1,0 +1,105 @@
+name: Sync YouTube episodes
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview only
+        type: boolean
+        default: true
+      replay:
+        description: Recheck three known episodes in preview
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-youtube.yml', 'scripts/sync-*.ts', 'scripts/apply-youtube.ts']
+
+permissions:
+  contents: read
+concurrency:
+  group: youtube-sync
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.YOUTUBE_SYNC_ENABLED == 'true') ||
+       (github.event_name == 'push' && contains(github.event.head_commit.message, '[youtube-dry-run]')))
+    permissions:
+      contents: read
+      issues: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      plan: ${{ steps.scan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: scan
+        run: node scripts/sync-youtube.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PUBLISH: ${{ vars.YOUTUBE_SYNC_ENABLED == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) }}
+          REPLAY: ${{ github.event_name == 'push' || inputs.replay }}
+      - name: Confirm the catalog is untouched
+        run: git diff --exit-code -- data/videos.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  publish:
+    needs: plan
+    if: >-
+      needs.plan.outputs.plan != '' && vars.YOUTUBE_SYNC_ENABLED == 'true' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))
+    permissions:
+      contents: write
+      issues: write
+      actions: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Apply proposed additions
+        id: apply
+        env:
+          PLAN: ${{ needs.plan.outputs.plan }}
+        run: |
+          node scripts/apply-youtube.ts
+          if ! git diff --quiet -- data/videos.json; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Validate updated site
+        if: steps.apply.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Commit and trigger Pages explicitly
+        if: steps.apply.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/videos.json
+          git commit -m "Add new YouTube episodes to the prefecture catalog"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
+      - name: Open review issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN: ${{ needs.plan.outputs.plan }}
+        run: node scripts/apply-youtube.ts --issues

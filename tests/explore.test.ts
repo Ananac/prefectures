@@ -19,7 +19,9 @@ test('eight regions cover the map and count shared videos once per region', () =
     assert.equal(regions.reduce((n, r) => n + r.size, 0), 47);
     assert.deepEqual(summarize([...catalog.values()]), statistics);
     const shared = [catalog.get('shizuoka')!, catalog.get('yamanashi')!];
-    assert.equal(summarize(shared).totalVideos, shared[0].videos.length + shared[1].videos.length - 1);
+    const common = shared[0].videos.filter(v => v.prefectures.includes('yamanashi'));
+    assert.ok(common.length > 0);
+    assert.equal(summarize(shared).totalVideos, shared[0].videos.length + shared[1].videos.length - common.length);
     assert.ok(matches(shared[0], 'visited', 'Тюбу'));
     assert.ok(!matches(shared[0], 'remaining', 'Тюбу'));
     assert.ok(!matches(shared[0], 'all', 'Канто'));

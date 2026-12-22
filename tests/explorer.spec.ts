@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { releases, statistics } from '../src/catalog';
+import { catalog, releases, statistics } from '../src/catalog';
 
 test.beforeEach(async ({ page }) => {
     await page.route('https://**/*', route => route.abort());
@@ -30,16 +30,19 @@ test('regional filters, density and random selection', async ({ page }) => {
     await page.locator('#regions button').filter({ hasText: 'Хоккайдо' }).click();
     await page.locator('#apply-filters').click();
     await expect(page.locator('.prefecture:not(.excluded)')).toHaveCount(1);
-    await expect(page.locator('#hokkaido')).toHaveAttribute('data-level', '2');
+    const count = catalog.get('hokkaido')!.videos.length;
+    await expect(page.locator('#hokkaido')).toHaveAttribute('data-level', String(Math.min(count, 4)));
     await page.locator('#random-trip').click();
     await expect(page).toHaveURL(/#hokkaido$/);
-    await expect(page.locator('.preview')).toHaveCount(2);
+    await expect(page.locator('.preview')).toHaveCount(count);
     await page.keyboard.press('Escape');
     await page.locator('#clear-filters').click();
     await expect(page.locator('.excluded')).toHaveCount(0);
 });
 
 test('phone search includes places with no episodes', async ({ page }) => {
+    const remaining = [...catalog.values()].find(place => !place.videos.length);
+    test.skip(!remaining, 'All prefectures have episodes');
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('#timeline')).toBeHidden();
     await page.locator('#filters-open').click();
@@ -48,8 +51,8 @@ test('phone search includes places with no episodes', async ({ page }) => {
     await expect(page.locator('#random-trip')).toBeDisabled();
     await expect(page.locator('.excluded')).toHaveCount(statistics.totalPrefectures);
     await page.locator('#search-open').click();
-    await page.locator('#search').fill('青森');
-    await page.locator('#results button').click();
+    await page.locator('#search').fill(remaining!.ja);
+    await page.locator('#results button').first().click();
     await expect(page.locator('dialog.sheet')).toContainText('Пока нет выпусков');
     await expect(page.locator('.visit-stamp')).toBeHidden();
 });

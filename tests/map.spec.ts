@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { catalog, statistics } from '../src/catalog';
 
 test.beforeEach(async ({ page }) => {
     await page.route('https://**/*', route => route.abort());
     await page.route('https://i.ytimg.com/**', route => route.fulfill({ path: '4.png' }));
     await page.goto('/');
     await expect(page.locator('.prefecture')).toHaveCount(47);
-    await expect(page.locator('.has-video')).toHaveCount(29);
+    await expect(page.locator('.has-video')).toHaveCount(statistics.totalPrefectures);
 });
 
 async function checkBounds(page: Page) {
@@ -21,9 +22,10 @@ test('select by mouse and restore the previous zoom on Escape', async ({ page })
     await expect(page.locator('#japan-map svg title')).toHaveCount(0);
     const area = page.locator('#hokkaido');
     await area.hover();
-    await expect(page.locator('#tooltip')).toContainText('2 видео');
+    const count = catalog.get('hokkaido')!.videos.length;
+    await expect(page.locator('#tooltip')).toContainText(count + ' видео');
     await area.click();
-    await expect(page.locator('.preview')).toHaveCount(2);
+    await expect(page.locator('.preview')).toHaveCount(count);
     await expect(area).toHaveClass(/selected/);
     await checkBounds(page);
     await page.keyboard.press('Escape');

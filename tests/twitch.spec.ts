@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { statistics } from '../src/catalog';
 
 test.beforeEach(async ({ page }) => {
     await page.route('https://**/*', route => route.abort());
@@ -32,7 +33,7 @@ test('stream stamp follows the map and stays out of release history', async ({ p
     await expect(pin).toBeHidden();
     await page.locator('#history-close').click();
     await expect(pin).toBeVisible();
-    await expect(page.locator('#video-count')).toHaveText('48');
+    await expect(page.locator('#video-count')).toHaveText(String(statistics.totalVideos));
     const before = await pin.boundingBox();
     await page.locator('.zoom-in').click();
     await expect.poll(async () => (await pin.boundingBox())?.x).not.toEqual(before?.x);
