@@ -217,4 +217,5 @@ export function initializeExplorer(map: ReturnType<typeof initializeMap>) {
     }
     window.addEventListener('hashchange', followHash);
     if (location.hash) followHash();
+    return { pause };
 }

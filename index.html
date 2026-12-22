@@ -50,7 +50,20 @@
                 </a>
             </nav>
             <div class="map-area">
+                <div class="map-modes" role="group" aria-label="Режим карты" hidden>
+                    <button id="prefectures-mode" aria-pressed="true">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>
+                        Префектуры
+                    </button>
+                    <button id="rtirl-mode" aria-pressed="false">
+                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        RTIRL
+                    </button>
+                </div>
                 <div class="map-wrapper">
+                    <div id="rtirl-view" hidden>
+                        <p role="status">Загружаем карту RTIRL…</p>
+                    </div>
                     <div id="japan-map"></div>
                     <button id="live-pin" type="button" hidden>LIVE</button>
                     <span class="live-waves" aria-hidden="true"></span>
@@ -63,6 +76,20 @@
             </div>
 
             <div class="info-panel">
+                <section id="live-stats" aria-label="Прямой эфир" hidden>
+                    <div class="live-metrics">
+                        <span><strong id="live-viewers"></strong> зрители</span>
+                        <span><time id="live-duration"></time> в эфире</span>
+                    </div>
+                    <div class="live-description">
+                        <h2 id="live-title"></h2>
+                        <p id="live-category"></p>
+                    </div>
+                    <div class="live-actions">
+                        <a href="https://www.twitch.tv/jeckon" target="_blank" rel="noopener noreferrer">Смотреть Twitch ↗</a>
+                        <a id="rtirl-link" href="https://rtirl.com/twitch:44404558" target="_blank" rel="noopener noreferrer">Открыть RTIRL ↗</a>
+                    </div>
+                </section>
                 <div class="stats">
                     <div class="stat-item">
                         <span class="stat-number" id="video-count">0</span>

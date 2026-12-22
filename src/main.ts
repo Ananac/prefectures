@@ -9,12 +9,15 @@ import { initializeReleases } from './components/new-releases';
 import { createPins } from './map/pins';
 
 const map = initializeMap();
-initializeExplorer(map);
+const explorer = initializeExplorer(map);
 const pins = createPins();
 const discoveries = initializeReleases(pins, map.select);
 if (!location.hash) playIntro(discoveries);
 initializeSeasons();
-initializeTwitch(pins);
+initializeTwitch(pins, () => {
+    explorer.pause();
+    map.close();
+});
 initializeStrongZero();
 
 // Torii click: show inline label briefly then fade

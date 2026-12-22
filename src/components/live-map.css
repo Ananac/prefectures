@@ -1,0 +1,147 @@
+.map-area:has(.map-modes:not([hidden])) {
+    position: relative;
+    padding-top: 52px;
+}
+.map-modes:not([hidden]) {
+    position: absolute;
+    top: 0;
+    display: flex;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 30px;
+    background: var(--washi) #fff;
+    box-shadow: 0 4px 12px #10172838;
+}
+.map-modes button {
+    cursor: pointer;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 15px;
+    height: 36px;
+    border: 0;
+    border-radius: 25px;
+    background: transparent;
+    color: var(--secondary);
+    font: 700 14px Manrope, sans-serif;
+}
+.map-modes svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linejoin: round;
+}
+.map-modes button:hover { background: #edf1f7; }
+.map-modes [aria-pressed="true"] { color: white; }
+#rtirl-mode[aria-pressed="true"] { background: #7235bc; }
+#prefectures-mode[aria-pressed="true"] { background: var(--primary); }
+
+/* Keep the SVG laid out so D3 retains its viewport while the frame is open. */
+.map-wrapper:has(#rtirl-view:not([hidden])) > :not(#rtirl-view) { visibility: hidden; }
+.map-wrapper:has(#rtirl-view:not([hidden])) {
+    width: 100cqw;
+    height: 100cqh;
+    aspect-ratio: auto;
+}
+@media (orientation: landscape) and (min-width: 34.01rem) {
+    .map-container:has(#rtirl-view:not([hidden])) {
+        min-width: min(100%, 44px + var(--panel) + 2 * var(--gutter) + 22rem);
+    }
+}
+#rtirl-view, #rtirl-view iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+#rtirl-view { background: #f6f5fa; }
+#rtirl-view p:not([hidden]) {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: 24px;
+    background: var(--washi) #faf9f6;
+    text-align: center;
+    pointer-events: none;
+}
+.info-panel:has(#live-stats:not([hidden])) > :not(#live-stats) { display: none; }
+#live-stats:not([hidden]) {
+    display: grid;
+    gap: 12px;
+    text-align: center;
+    min-width: 0;
+}
+.live-metrics, .live-actions { display: grid; gap: 6px; }
+.live-metrics span {
+    display: grid;
+    padding: 10px 0;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #f0e6ff, #fff);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+.live-metrics strong, .live-metrics time {
+    font-size: clamp(20px, 2.3vw, 28px);
+    color: #6931ab;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: normal;
+}
+.live-description { min-width: 0; }
+#live-title {
+    font-size: 14px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+#live-category {
+    font-size: 12px;
+    color: #634781;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.live-actions a {
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #7235bc;
+    color: white;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    min-height: 40px;
+}
+.live-actions a:last-child { background: #efe7fa; color: #5e259b; }
+.live-actions a:hover { filter: brightness(.93); }
+@media (orientation: portrait), (max-width: 34rem) {
+    .live-metrics, .live-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #live-stats:not([hidden]) { gap: 5px; }
+    .live-metrics span { padding: 3px 0; }
+    #live-title { -webkit-line-clamp: 1; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+    #live-stats:not([hidden]) { gap: 5px; }
+    .live-metrics span { padding: 2px 0; }
+    .live-metrics strong, .live-metrics time { font-size: 17px; }
+    #live-title { -webkit-line-clamp: 1; }
+    .live-actions a { min-height: 33px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .map-modes button { transition: color .2s, background-color .2s; }
+    #rtirl-view:not([hidden]), #live-stats:not([hidden]), .map-wrapper:has(#rtirl-view[hidden]) > #japan-map {
+        animation: map-reveal .32s ease-out;
+    }
+    @keyframes map-reveal { from { opacity: 0; } }
+}

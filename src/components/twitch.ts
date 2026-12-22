@@ -2,6 +2,7 @@ import type { MapPins } from '../map/pins';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { catalog } from '../catalog';
 import { inferPrefecture } from '../twitch-location';
+import { initializeLiveMap } from './live-map';
 import './twitch.css';
 
 interface Stream {
@@ -13,7 +14,7 @@ interface Stream {
     rtirl?: { available: boolean; prefecture: string | null };
 }
 
-export function initializeTwitch(pins: MapPins) {
+export function initializeTwitch(pins: MapPins, leaveMap: () => void) {
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
     const mode = local && new URLSearchParams(location.search).get('twitch');
     const demo = mode === 'live';
@@ -34,14 +35,24 @@ export function initializeTwitch(pins: MapPins) {
     let triggerElement: HTMLElement | undefined;
     let removePin: (() => void) | undefined;
     let stopPosition: (() => void) | undefined;
-    let clock: number;
+    const liveMap = initializeLiveMap(leaveMap, updateClock);
+    let clock: number | undefined;
     let closeTimer: number;
 
     function duration() {
         if (!stream) return;
         const seconds = Math.max(0, Math.floor((Date.now() - Date.parse(stream.startedAt)) / 1000));
-        byId('stream-duration').textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+        const formatted = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
             .map(value => String(value).padStart(2, '0')).join(':');
+        byId('stream-duration').textContent = formatted;
+        byId('live-duration').textContent = formatted;
+    }
+
+    function updateClock() {
+        clearInterval(clock);
+        if (!stream || (!panel.matches(':popover-open') && !liveMap.active())) return;
+        duration();
+        clock = window.setInterval(duration, 1000);
     }
 
     function open(trigger: HTMLElement) {
@@ -62,9 +73,7 @@ export function initializeTwitch(pins: MapPins) {
             panel.style.top = y + 'px';
         });
         if (!demo) preview.src = 'https://static-cdn.jtvnw.net/previews-ttv/live_user_' + channel + '-640x360.jpg?v=' + Math.floor(Date.now() / 60000);
-        clearInterval(clock);
-        duration();
-        clock = window.setInterval(duration, 1000);
+        updateClock();
     }
     preview.onload = () => { preview.hidden = false; };
     preview.onerror = () => { preview.hidden = true; };
@@ -72,7 +81,7 @@ export function initializeTwitch(pins: MapPins) {
         if (panel.matches(':popover-open')) return;
         triggerElement = undefined;
         stopPosition?.();
-        clearInterval(clock);
+        updateClock();
     });
 
     const buttons: HTMLElement[] = [link, pin];
@@ -103,6 +112,7 @@ export function initializeTwitch(pins: MapPins) {
         link.setAttribute('aria-label', next ? 'Twitch · ' + channel + ' в эфире' : 'Twitch');
         // A public fix outside the known polygons must not be replaced by a title guess.
         const rtirl = channel === 'jeckon' && next?.rtirl?.available === true;
+        liveMap.update(rtirl ? next : undefined);
         const key = next?.rtirl?.prefecture;
         const id = rtirl ? (key && catalog.has(key) ? key : undefined) : next && inferPrefecture(next.title);
         if (id !== region) {
