@@ -26,6 +26,7 @@ export type MapPins = ReturnType<typeof createPins>;
 export function createPins() {
     const svg = document.querySelector<SVGSVGElement>('#japan-map svg')!;
     const wrapper = document.querySelector<HTMLElement>('.map-wrapper')!;
+    const waves = wrapper.querySelector<HTMLElement>('.live-waves')!;
     const timeline = document.getElementById('timeline')!;
     const pins: { area: SVGGElement; point: DOMPoint; button: HTMLButtonElement; live: boolean }[] = [];
 
@@ -34,7 +35,8 @@ export function createPins() {
         const occupied: { x: number; y: number }[] = [];
         const liveArea = pins.find(pin => pin.live)?.area;
         for (const { area, point, button, live } of pins) {
-            const anchor = point.matrixTransform(area.getScreenCTM()!);
+            const matrix = area.getScreenCTM()!;
+            const anchor = point.matrixTransform(matrix);
             const x = Math.max(30, Math.min(rect.width - 30, anchor.x - rect.left));
             let y = Math.max(34, anchor.y - rect.top);
             const side = anchor.x < rect.left ? 'left' : anchor.x > rect.right ? 'right' : '';
@@ -44,6 +46,11 @@ export function createPins() {
                 (live && !!side) || anchor.y < rect.top || anchor.y > rect.bottom;
             if (live) area.classList.toggle('on-air', !button.hidden);
             if (button.hidden) continue;
+            if (live) {
+                waves.style.left = anchor.x - rect.left + 'px';
+                waves.style.top = anchor.y - rect.top + 'px';
+                waves.style.width = Math.min(144, Math.max(48, 110 * Math.hypot(matrix.a, matrix.b))) + 'px';
+            }
             if (occupied.some(p => Math.abs(p.x - x) < 54 && Math.abs(p.y - y) < 30)) {
                 y += y > 65 ? -32 : 32;
             }

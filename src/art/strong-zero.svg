@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 174">
+  <defs>
+    <linearGradient id="tin">
+      <stop stop-color="#667584"/><stop offset=".1" stop-color="#ccd7df"/>
+      <stop offset=".26" stop-color="white"/><stop offset=".63" stop-color="#d7dee6"/>
+      <stop offset=".92" stop-color="#84919f"/><stop offset="1" stop-color="#e4e9ed"/>
+    </linearGradient>
+    <radialGradient id="fruit">
+      <stop stop-color="#fff8bc"/><stop offset=".8" stop-color="#ffcf12"/><stop offset="1" stop-color="#ff9d00"/>
+    </radialGradient>
+    <path id="body" d="M9 7Q9 14 3 21V159L10 169Q50 176 90 169L97 159V21Q91 14 91 7Z"/>
+    <clipPath id="edge"><use href="#body"/></clipPath>
+  </defs>
+  <use href="#body" fill="url(#tin)" stroke="#fafafa" stroke-width="2"/>
+  <ellipse cx="50" cy="7" rx="41" ry="5" fill="#74828c" stroke="#fff" stroke-width="3"/>
+  <ellipse cx="48" cy="6" rx="11" ry="2" fill="#242a34" stroke="#cdd7e1" stroke-width="2"/>
+  <g clip-path="url(#edge)">
+    <path fill="#151722" d="M0 36L100 21V89L0 107ZM0 144L100 130V162Q50 167 0 162Z"/>
+    <path fill="#ffda00" d="M0 108L100 91V102L0 127Z"/>
+    <g transform="translate(36 127) rotate(-14) scale(1 .91)">
+      <circle r="34" fill="#ffcb03"/>
+      <circle r="28" fill="url(#fruit)" stroke="#fffde4" stroke-width="4"/>
+      <path d="M-28 0H28M0-28V28M-20-20L20 20M-20 20L20-20" stroke="#fffbd1" stroke-width="2.5"/>
+    </g>
+    <g font-family="Arial Black,Arial,sans-serif" font-weight="900" text-anchor="middle">
+      <g transform="rotate(-9 50 68) skewX(-6)" fill="white" stroke="white">
+        <text x="56" y="58" font-size="24" textLength="87" lengthAdjust="spacingAndGlyphs">STRONG</text>
+        <text x="58" y="91" font-size="39" textLength="88" lengthAdjust="spacingAndGlyphs" stroke-width="2">ZERO</text>
+      </g>
+      <text x="43" y="29" font-size="17" fill="#be1221" transform="rotate(-8 43 29)">−196°</text>
+      <text x="78" y="157" font-size="31" fill="#ffe221" stroke="#ffe221" textLength="34" lengthAdjust="spacingAndGlyphs">9%</text>
+    </g>
+    <path d="M10 14Q50 20 90 14M8 165Q50 170 92 165" fill="none" stroke="#fff" stroke-width="2"/>
+    <path d="M11 18V162M18 19V163" stroke="#fff" stroke-opacity=".2" stroke-width="4"/>
+  </g>
+</svg>

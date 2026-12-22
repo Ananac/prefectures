@@ -15,7 +15,14 @@
     <div class="background-pattern" aria-hidden="true"></div>
     <header>
         <div class="header-content">
-            <h1>Проект 47 префектур <span class="stamp-wrap"><span class="title-stamp" aria-hidden="true">都道府県</span><span class="title-under"><img src="4.png" alt="" class="title-icon"/></span><span class="stamp-label">Здравствуйте, друзья мои!</span></span></h1>
+            <h1><span class="project-title">Проект 47 префектур</span> <button type="button" class="stamp-wrap" aria-label="Поздороваться">
+                <span class="title-stamp" aria-hidden="true">
+                    <span class="stamp-front">都道府県</span>
+                    <span class="stamp-back">LIVE</span>
+                </span>
+                <span class="title-under"><img src="4.png" alt="" class="title-icon"/></span>
+                <span class="stamp-label" role="status">Здравствуйте, друзья мои!<span class="stamp-tail"></span></span>
+            </button></h1>
         </div>
     </header>
 
@@ -46,6 +53,7 @@
                 <div class="map-wrapper">
                     <div id="japan-map"></div>
                     <button id="live-pin" type="button" hidden>LIVE</button>
+                    <span class="live-waves" aria-hidden="true"></span>
                     <div class="map-zoom-controls" role="group" aria-label="Масштаб карты">
                         <button class="zoom-btn zoom-in" aria-label="Приблизить" title="Приблизить">+</button>
                         <button class="zoom-btn zoom-out" aria-label="Отдалить" title="Отдалить" disabled>−</button>

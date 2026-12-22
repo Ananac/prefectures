@@ -16,7 +16,7 @@ export interface Scene {
     draw(seconds: number, delta: number): void;
 }
 
-function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, scene: Scene) {
+function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, scene: Scene, live: Scene) {
     const controller = new AbortController();
     const { signal } = controller;
     let frame = 0;
@@ -31,6 +31,7 @@ function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, scene: Sc
         canvas.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         scene.resize(width, height);
+        live.resize(width, height);
     }
 
     function tick(now: number) {
@@ -41,6 +42,7 @@ function run(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, scene: Sc
         seconds += delta;
         ctx.clearRect(0, 0, innerWidth, innerHeight);
         scene.draw(seconds, delta);
+        live.draw(seconds, delta);
     }
 
     function sync() {
@@ -82,7 +84,8 @@ export function initializeSeasons() {
         const scene = season === 'fireworks'
             ? (await import('./fireworks')).createFireworks(ctx)
             : (await import('./particles')).createParticles(ctx, season);
-        if (request === version) stop = run(canvas, ctx, scene);
+        const { createLiveEffects } = await import('./live');
+        if (request === version) stop = run(canvas, ctx, scene, createLiveEffects(ctx));
     }
 
     function sync() {

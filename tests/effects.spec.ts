@@ -7,6 +7,47 @@ test.beforeEach(async ({ page }) => {
     await page.route('https://**/*', route => route.abort());
 });
 
+test('the greeting leaves the face and counters in view', async ({ page }) => {
+    await page.goto('/');
+    for (const width of [1280, 390, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.locator('.stamp-wrap').click();
+        const greeting = page.locator('.stamp-label');
+        await expect(greeting).toHaveAttribute('data-side', width === 1280 ? 'right' : 'left');
+        await expect(greeting).toBeVisible();
+        const bubble = (await greeting.boundingBox())!;
+        const face = (await page.locator('.title-icon').boundingBox())!;
+        expect(bubble.x).toBeGreaterThanOrEqual(0);
+        expect(bubble.x + bubble.width).toBeLessThanOrEqual(width);
+        expect(bubble.x > face.x + face.width || bubble.x + bubble.width < face.x).toBe(true);
+        expect(bubble.y + bubble.height).toBeLessThan((await page.locator('.info-panel').boundingBox())!.y);
+    }
+    await expect(page.locator('.stamp-label')).toBeHidden();
+    await expect(page.locator('.project-title')).toHaveCSS('opacity', '1');
+});
+
+for (const width of [1280, 390]) {
+    test(`catching Strong Zero at ${width}px launches a temporary burst`, async ({ browser, baseURL }) => {
+        const touch = width === 390;
+        const page = await browser.newPage({ baseURL, viewport: { width, height: 800 }, hasTouch: touch });
+        await page.route('https://**/*', route => route.abort());
+        await page.goto('/?zero=1');
+        const can = page.locator('.zero-can');
+        await expect(can).toBeInViewport({ ratio: 1 });
+        const box = (await can.boundingBox())!;
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        if (touch) await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+        await expect(page.locator('.zero-burst i:not(.spark)')).toHaveCount(20);
+        await expect(page.locator('.zero-burst')).toHaveCount(0);
+        await expect(can).toBeVisible();
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(can).toHaveCount(0);
+        await page.close();
+    });
+}
+
 test('all five scenes draw pixels and the intro reaches the catalog totals', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));

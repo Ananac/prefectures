@@ -1,0 +1,35 @@
+.zero-flight, .zero-burst {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+.zero-flight.across { z-index: 1; }
+.zero-burst { position: fixed; z-index: 20; }
+.zero-can, .zero-burst i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 52px;
+    height: 68px;
+    border: none;
+    padding: 0;
+    background: url('../art/strong-zero.svg') center / contain no-repeat;
+    filter: drop-shadow(0 3px 4px #11182755);
+}
+.zero-can {
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+.across .zero-can { height: 46px; }
+.zero-can:hover, .zero-can:focus-visible { filter: drop-shadow(0 0 7px #ffe577); }
+.zero-burst i { width: 22px; height: 38px; }
+.zero-burst .spark {
+    background: #fff7c0;
+    width: 5px;
+    height: 18px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px 2px #ffc125;
+}

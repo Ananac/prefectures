@@ -171,18 +171,54 @@ header {
     font-family: 'Noto Serif JP', serif;
     font-weight: 700;
     font-size: clamp(0.75rem, 2.6vmin, 1.2rem);
+    display: grid;
+    transform: rotate(-6deg);
+    transform-style: preserve-3d;
+    position: relative;
+    z-index: 1;
+}
+
+.stamp-front, .stamp-back {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
     background: #ffffff;
     color: var(--primary);
     border: 2px solid var(--primary);
     border-radius: 999px;
     padding: 0.2rem 0.6rem;
-    transform: rotate(-6deg);
     box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    position: relative;
-    z-index: 1; /* label above the icon */
+    text-shadow: none;
+}
+
+.stamp-back {
+    transform: rotateX(180deg);
+    color: white;
+    background: #7235bc;
+    border-color: #e9d9ff;
+    font-family: Manrope, sans-serif;
+    letter-spacing: .07em;
+    box-shadow: 0 2px 14px #9146ff66;
+}
+
+.stamp-back::before {
+    content: '';
+    width: .42em;
+    height: .42em;
+    border-radius: 50%;
+    background: #ffd9e6;
+    margin-right: .35em;
 }
 
 .stamp-wrap {
+    border: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    background: transparent;
+    cursor: pointer;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
@@ -219,24 +255,36 @@ header {
 
 .stamp-label {
     position: absolute;
-    top: -6px; /* align roughly with the peeking image */
+    top: 0;
     right: 0;
-    transform: translateY(70%);
-
-    background: rgba(255,255,255,0.95);
+    width: max-content;
+    visibility: hidden;
+    background: #fffaf0;
     color: var(--secondary);
-    padding: 0.25rem 0.5rem;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    padding: .5rem .8rem;
+    border-radius: 14px;
+    font: 700 clamp(.75rem, 3.75vw, .875rem)/1.4 Manrope, sans-serif;
+    letter-spacing: normal;
+    box-shadow: 0 5px 18px #11182738;
     opacity: 0;
-    transition: opacity 250ms ease;
+    transition: opacity 180ms ease, visibility 180ms;
     pointer-events: none;
     white-space: nowrap;
     z-index: 2; /* ensure message appears above the label */
 }
-.stamp-label.show { opacity: 1; }
+.stamp-label.show { opacity: 1; visibility: visible; }
+.header-content h1:has(.stamp-label.show[data-side="left"]) .project-title { opacity: 0; }
+.project-title { transition: opacity 180ms ease; }
+.stamp-tail {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: inherit;
+    transform: rotate(45deg);
+}
+.stamp-label[data-side="right"] .stamp-tail { left: -5px; }
+.stamp-label[data-side="left"] .stamp-tail { right: -5px; }
+.stamp-label[data-side="bottom-end"] .stamp-tail { top: -5px; }
 
 main {
     flex: 1;
@@ -678,7 +726,7 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sns-item, .zoom-btn, .prefecture-popup .preview:hover, #tooltip, .stamp-label, .torii .torii-label {
+    .sns-item, .zoom-btn, .prefecture-popup .preview:hover, #tooltip, .project-title, .stamp-label, .torii .torii-label {
         transition: none;
     }
 }

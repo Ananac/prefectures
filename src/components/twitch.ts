@@ -92,6 +92,7 @@ export function initializeTwitch(pins: MapPins) {
 
     function render(next?: Stream) {
         stream = next;
+        document.body.classList.toggle('streaming', !!next);
         link.classList.toggle('on-air', !!next);
         link.href = panel.querySelector('a')!.href = 'https://www.twitch.tv/' + channel;
         link.setAttribute('aria-label', next ? 'Twitch · ' + channel + ' в эфире' : 'Twitch');

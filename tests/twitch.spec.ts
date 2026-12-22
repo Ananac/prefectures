@@ -14,9 +14,52 @@ test('normal page follows the Worker channel and ignores ambiguous locations', a
     await page.goto('/');
     await expect(page.locator('#twitch')).toHaveClass(/on-air/);
     await expect(page.locator('#live-pin')).toBeHidden();
+    await expect(page.locator('.live-waves')).toBeHidden();
+    await expect(page.locator('.title-stamp')).toHaveCSS('animation-name', 'none');
     await page.locator('#twitch').hover();
     await expect(page.locator('#stream-title')).toHaveText('Kyoto to Osaka');
     await expect(page.locator('#stream a')).toHaveAttribute('href', 'https://www.twitch.tv/robcdee');
+});
+
+test('live effects follow status, zoom, history and motion settings without a notification', async ({ page }) => {
+    let online = false;
+    await page.route('**/twitch/status', route => route.fulfill({
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        json: online ? { live: true, channel: 'jeckon', title: 'Киото', category: 'IRL',
+            viewers: 42, startedAt: '2026-12-22T01:57:15Z' } : { live: false },
+    }));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.goto('/');
+    const stamp = page.locator('.title-stamp');
+    const waves = page.locator('.live-waves');
+    await expect(stamp).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('canvas.season')).toHaveCount(1);
+    const refresh = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    online = true;
+    await refresh();
+    await expect(stamp).toHaveCSS('animation-name', 'live-flip');
+    await expect(page.locator('#stream')).toBeHidden();
+    await expect(waves).toBeVisible();
+    const start = (await waves.boundingBox())!.width;
+    await page.locator('.zoom-in').click();
+    await expect.poll(async () => (await waves.boundingBox())?.width ?? 0).toBeGreaterThan(start);
+    await page.locator('#history-open').click();
+    await expect(waves).toBeHidden();
+    await page.locator('#history-close').click();
+    await expect(waves).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(waves).toBeHidden();
+    await expect(page.locator('#live-pin')).toBeVisible();
+    await expect(stamp).toHaveCSS('animation-name', 'none');
+    await expect(page.locator('canvas.season')).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('canvas.season')).toHaveCount(1);
+    online = false;
+    await refresh();
+    await expect(stamp).toHaveCSS('animation-name', 'none');
+    await expect(waves).toBeHidden();
+    await expect(page.locator('#live-pin')).toBeHidden();
 });
 
 test('stream stamp follows the map and stays out of release history', async ({ page }) => {
