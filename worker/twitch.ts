@@ -28,7 +28,28 @@ async function streams(env: Env, channel: string) {
     });
 }
 
-async function status(env: Env, channel: string) {
+async function weather(fix: { latitude: number; longitude: number } | null) {
+    const { latitude, longitude } = fix ?? { latitude: 34.6864, longitude: 135.52 };
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.searchParams.set('latitude', String(latitude));
+    url.searchParams.set('longitude', String(longitude));
+    url.searchParams.set('current', 'temperature_2m,weather_code,is_day');
+    try {
+        const response = await fetch(url.href, {
+            cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3000),
+        });
+        if (!response.ok) return null;
+        // The provider also returns grid coordinates. Only forward weather values.
+        const { temperature_2m, weather_code, is_day } = (await response.json()).current;
+        if (!Number.isFinite(temperature_2m) || !Number.isInteger(weather_code) ||
+            (is_day !== 0 && is_day !== 1)) return null;
+        return { source: fix ? 'rtirl' : 'osaka', temperature_2m, weather_code, is_day };
+    } catch {
+        return null;
+    }
+}
+
+async function status(env: Env, channel: string, overlay: boolean) {
     let result = await streams(env, channel);
     if (result.status === 401) {
         await result.body?.cancel();
@@ -43,6 +64,16 @@ async function status(env: Env, channel: string) {
         ? await publicLocation(stream.user_id, stream.started_at)
         : null;
     const rtirl = { available: !!location, prefecture: location?.prefecture ?? null };
+    if (overlay) {
+        const start = Date.now();
+        const conditions = await weather(location);
+        const ttl = (location?.ttl ?? 60) - Math.ceil((Date.now() - start) / 1000);
+        if (ttl <= 0) {
+            return { body: { live: !!stream, rtirl: { available: false, prefecture: null },
+                weather: await weather(null) }, ttl: 5 };
+        }
+        return { body: { live: !!stream, rtirl, weather: conditions }, ttl };
+    }
     if (!stream) return { body: { live: false, rtirl }, ttl: 60 };
     return {
         body: {
@@ -63,7 +94,8 @@ function clientResponse(response: Response) {
 export default {
     async fetch(request: Request, env: Env, ctx: { waitUntil(task: Promise<void>): void }) {
         const url = new URL(request.url);
-        if (url.pathname !== '/twitch/status') return new Response(null, { status: 404 });
+        const overlay = url.pathname === '/twitch/overlay';
+        if (!overlay && url.pathname !== '/twitch/status') return new Response(null, { status: 404 });
         if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
         const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
         if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) {
@@ -76,7 +108,11 @@ export default {
         const hit = await cache.match(key);
         if (hit) return clientResponse(hit);
         try {
-            const result = await status(env, channel);
+            const result = await status(env, channel, overlay).catch(async error => {
+                if (!overlay) throw error;
+                return { body: { live: false, rtirl: { available: false, prefecture: null },
+                    weather: await weather(null) }, ttl: 30 };
+            });
             headers['Cache-Control'] = 'public, max-age=' + result.ttl;
             const response = Response.json({ ...result.body, channel }, { headers });
             ctx.waitUntil(cache.put(key, response.clone()));

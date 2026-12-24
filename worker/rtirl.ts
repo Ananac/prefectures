@@ -26,7 +26,7 @@ export async function publicLocation(userId: string, startedAt: string) {
         const ttl = Math.min(60, Math.floor((reportedAt + maxAgeMs - now) / 1000));
         if (ttl < 1) return null;
         locate ??= createLookup(boundaries);
-        return { prefecture: locate(latitude, longitude), ttl };
+        return { prefecture: locate(latitude, longitude), ttl, latitude, longitude };
     } catch {
         // A missing public fix must never interrupt the Twitch status or log raw data.
         return null;

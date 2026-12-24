@@ -26,10 +26,15 @@ test('Twitch status exposes only coarse RTIRL data from the current public sessi
     let streams = [stream];
     let feed = () => Response.json(fix);
     let requests = 0;
+    let forecastUrl: URL | undefined;
+    const conditions = { temperature_2m: 14.3, weather_code: 2, is_day: 1 };
     t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
         switch (new URL(url).hostname) {
             case 'id.twitch.tv': return Response.json({ access_token: 'mock', expires_in: 3600 });
             case 'api.twitch.tv': return Response.json({ data: streams });
+            case 'api.open-meteo.com':
+                forecastUrl = new URL(url);
+                return Response.json({ latitude: 35.6, longitude: 139.7, current: conditions });
             default:
                 requests++;
                 assert.equal(url, 'https://rtirl-a1d7f-default-rtdb.firebaseio.com/locations/twitch:44404558.json');
@@ -37,8 +42,8 @@ test('Twitch status exposes only coarse RTIRL data from the current public sessi
                 return feed();
         }
     });
-    async function status(channel = 'jeckon', query = '') {
-        const response = await worker.fetch(new Request('https://example.org/twitch/status' + query), {
+    async function status(channel = 'jeckon', query = '', path = 'status') {
+        const response = await worker.fetch(new Request('https://example.org/twitch/' + path + query), {
             TWITCH_CHANNEL: channel, TWITCH_CLIENT_ID: 'id', TWITCH_CLIENT_SECRET: 'secret',
         }, { waitUntil() {} });
         assert.equal(response.status, 200);
@@ -91,4 +96,19 @@ test('Twitch status exposes only coarse RTIRL data from the current public sessi
     streams = [];
     assert.deepEqual(await status(), { live: false, channel: 'jeckon', rtirl: unavailable });
     assert.equal(requests, before);
+    assert.equal(forecastUrl, undefined);
+    const overlay = () => status('jeckon', '?latitude=1', 'overlay');
+    const coordinates = () => ['latitude', 'longitude'].map(k => Number(forecastUrl?.searchParams.get(k)));
+    assert.deepEqual((await overlay()).weather, { source: 'osaka', ...conditions });
+    assert.deepEqual(coordinates(), [34.6864, 135.52]);
+    entries.clear();
+    streams = [stream];
+    feed = () => Response.json(fix);
+    assert.deepEqual(await overlay(), { channel: 'jeckon', live: true,
+        rtirl: { available: true, prefecture: 'tokyo' }, weather: { source: 'rtirl', ...conditions } });
+    assert.deepEqual(coordinates(), [fix.latitude, fix.longitude]);
+    entries.clear();
+    feed = () => Response.json(null);
+    assert.deepEqual((await overlay()).weather, { source: 'osaka', ...conditions });
+    assert.deepEqual(coordinates(), [34.6864, 135.52]);
 });
