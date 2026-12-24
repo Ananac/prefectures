@@ -264,3 +264,32 @@ connect()
   setInterval(refresh, 60000)
 })()
 </script>
+<meta name="overlay-version" content="__OVERLAY_VERSION__">
+<script>
+(() => {
+  const current = document.querySelector('meta[name="overlay-version"]').content
+  const valid = /^[a-f0-9]{40}$/
+  if (!valid.test(current)) return
+  const page = new URL(location.href)
+  async function check() {
+    try {
+      const options = { cache: 'no-store', signal: AbortSignal.timeout(12000) }
+      const response = await fetch('./version.json?t=' + Date.now(), options)
+      if (!response.ok) return
+      const { version } = await response.json()
+      if (!valid.test(version) || version === current || version === page.searchParams.get('v')) return
+      // Pages may serve the new manifest before the new HTML reaches this edge.
+      const next = new URL(page)
+      next.searchParams.set('v', version)
+      const candidate = await fetch(next, options)
+      if (!candidate.ok || !(await candidate.text()).includes('name="overlay-version" content="' + version + '"')) return
+      location.replace(next.href)
+    } catch {
+      // Keep the current screen and retry after a network failure.
+    } finally {
+      setTimeout(check, 60000)
+    }
+  }
+  setTimeout(check, 60000)
+})()
+</script>
