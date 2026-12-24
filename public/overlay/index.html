@@ -1,0 +1,266 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Лови сигнал • Osaka IRL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:600 1.45vw "Segoe UI",sans-serif;color:#fff7e8;background:linear-gradient(90deg,#100e20 0%,#120e20f5 24%,#130f2299 39%,transparent 57%),linear-gradient(0deg,#100b1c 0%,#100b1c 6%,transparent 22%),url(./osaka.png) center/cover no-repeat #100e20;height:100vh}
+header{position:absolute;top:0;left:0;width:47vw;height:13.5vh;background:#100e20;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);display:flex;align-items:center;padding-left:4vw;gap:1vw;color:#ffc883;letter-spacing:.22em;font-size:1.15vw}
+header:before{content:"";background:#ff795b;box-shadow:0 0 1vw #ff513e;border-radius:50%;width:.75vw;height:.75vw;animation:blink 1.6s infinite alternate}
+main{position:absolute;left:4vw;top:21vh}h1{font:900 5.35vw/.99 "Segoe UI",sans-serif;letter-spacing:-.055em;margin:0 0 3vh;text-transform:uppercase}strong{color:#ff986d}p{font-weight:400;color:#eee2df;margin:0;line-height:1.45}
+#clock{position:absolute;right:3vw;bottom:2vh;font:600 1.1vw Consolas,monospace;letter-spacing:.12em;text-shadow:0 1px 5px #000}
+em{animation:blink 1.4s ease-in-out infinite alternate;font-style:normal}
+@keyframes blink{from{opacity:.28}to{opacity:1}}
+@keyframes enter{from{opacity:0;transform:translateY(1.2vh)}}
+@keyframes expire{to{opacity:0}}
+aside{position:absolute;right:3vw;top:6vh;width:32vw;height:85vh;display:flex;flex-direction:column;border:1px solid #ffdfcd35;border-radius:1.2vw;overflow:hidden;background:rgba(10,8,24,.88);text-shadow:0 1px 4px #100e20}
+.bar{display:flex;align-items:center;gap:.7vw;margin:0 1.45vw;padding:2.4vh 0;border-bottom:1px solid #fff2;color:#ffc69e;font-size:1vw;letter-spacing:.16em}
+.bar svg{width:1.4vw;fill:currentColor}
+#state{margin-left:auto;font-size:.78vw;letter-spacing:.04em;color:#ffe2cc}
+#state:before{content:"";display:inline-block;width:.48vw;height:.48vw;border-radius:50%;background:#ff936a;margin-right:.5vw}
+#state.ready:before{background:#77edbd;box-shadow:0 0 .6vw #77edbd99}
+#feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask-image:linear-gradient(transparent,#000 12%);padding:0 1.45vw 1.5vh}
+article{flex:none;font:500 1.28vw/1.38 "Segoe UI",sans-serif;color:white;overflow-wrap:anywhere;white-space:pre-wrap;padding:1.05vh 0;animation:enter .24s ease-out,expire 3s 87s forwards}
+article b{font-weight:750;margin-right:.55vw}
+article img{height:1.55em;vertical-align:middle;max-width:4em;object-fit:contain}
+article small{background:#ffad7d;color:#23152b;border-radius:.24vw;font:bold .72vw "Segoe UI";padding:.12vw .25vw;vertical-align:middle;margin-right:.35vw;text-shadow:none}
+#feed:empty:after{content:"Ждём сообщения…";color:#eee2df;font-size:1.12vw;padding-bottom:1vh}
+@media(prefers-reduced-motion:reduce){article,em,header:before{animation:none}}
+</style><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{isolation:isolate}
+#drift{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+#drift{z-index:-1}
+header{background:none;width:58vw;padding-left:5vw;top:3.5vh;font-size:1.24vw}
+main{left:5vw;top:26vh}
+h1{font-size:6.55vw;letter-spacing:-.052em;line-height:1.03}
+main p{font-size:1.38vw;line-height:1.55;text-shadow:0 2px 6px #110d25}
+
+#clock{color:#ffd2ad}
+#drift img{position:absolute;bottom:-25vh;left:var(--x);width:var(--w);filter:drop-shadow(0 .45vw .6vw #130b2e88);animation:rise var(--d) linear infinite var(--delay);opacity:0}
+@keyframes rise{
+ 0%{transform:translate(0,0) rotate(-38deg);opacity:0}
+ 17%{opacity:var(--o)}
+ 35%{transform:translate(3vw,-49vh) rotate(32deg)}
+ 68%{transform:translate(-1.1vw,-95vh) rotate(-25deg);opacity:var(--o)}
+ 91%{opacity:0}
+ 100%{transform:translate(3vw,-145vh) rotate(24deg);opacity:0}
+}
+
+@media(prefers-reduced-motion:reduce){#drift img{animation:none}}
+</style>
+<div id="drift" aria-hidden="true"></div>
+<script>
+(()=>{
+const cans=["./jeckonBanka.png","./jeckonJager.png","./jeckonBerlo.png"]
+;[[40,5.3,16,6,.96],[58,4.6,19,13,.85],[40,2.1,24,19,.48],[60,2.4,23,5,.55],[43,2.7,20,1,.68],[55,5.4,18,8,.94],[41,3.1,22,0,.7]].forEach(([x,w,d,t,o],i)=>{
+ const img=new Image();img.src=cans[i%3];img.alt=''
+ img.style.cssText='--x:'+x+'vw;--w:'+w+'vw;--d:'+d+'s;--delay:-'+t+'s;--o:'+o
+ document.getElementById('drift').append(img)
+})
+})()
+</script>
+<header id="place">JECKON　 /　 IRL</header>
+<main><h1>Ловим<br><strong>сигнал<em>…</em></strong></h1><p>Как только вернётся интернет,<br>продолжим прогулку.</p></main>
+<style>
+#weather{position:absolute;top:65vh;left:5vw;display:grid;grid-template-columns:auto auto auto;gap:.3vw 1.1vw;align-items:center;padding:1.1vw 1.4vw;border:1px solid #ffd6ac42;border-radius:1.1vw;background:#100e20c9;color:#ffbf95}
+#weather[hidden]{display:none}
+#weather svg{width:3.2vw;height:3.2vw;stroke:currentColor;fill:none;stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}
+#degrees{font-size:2.6vw;color:#fff7e8;font-weight:800}
+#conditions{font-size:1.05vw;color:#eee2df;border-left:1px solid #ffbd944d;padding-left:1vw}
+#city{display:block;color:#ffb28d;font-size:1.23vw}
+#credit{color:#dccce0;font-size:1vw;text-decoration:none;grid-column:4;grid-row:1;align-self:center}
+</style>
+<section id="weather" hidden><svg viewBox="0 0 48 48"><path id="symbol"/></svg><span id="degrees"></span><div id="conditions"><b id="city"></b><span id="summary"></span></div><a id="credit" aria-label="Open-Meteo" title="Open-Meteo · CC BY 4.0" href="https://open-meteo.com/" target="_blank" rel="noopener">ⓘ</a></section>
+<script>
+function showWeather(w,city){
+ const $=id=>document.getElementById(id)
+ $('weather').hidden=true
+ if(!w||!Number.isFinite(w.temperature_2m)||!Number.isInteger(w.weather_code))return
+ const cloud='M12 33a8 8 0 1 1 0-16A13 13 0 0 1 37 20a7 7 0 0 1-1 13Z'
+    const code=w.weather_code
+    if(!Number.isFinite(w.temperature_2m)||!Number.isInteger(code))throw Error()
+    const [label,path]=code<=1?['Ясно',w.is_day?'M24 13a11 11 0 1 0 .01 0M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M9 39l4-4M35 13l4-4':'M33 6A19 19 0 1 0 43 33A20 20 0 0 1 33 6Z']:
+     code<=3?[code===2?'Облачно':'Пасмурно',cloud]:code<=48?['Туман','M8 15H40M3 22H34M12 29H45M7 36H36']:
+     code>=95?['Гроза',cloud+'M25 24l-6 10h9l-6 11']:
+     (code>=71&&code<=77)||code>=85?['Снег','M24 4v40M6 14l36 20M6 34l36-20M18 8l6 6 6-6M18 40l6-6 6 6']:
+     [code<60?'Морось':'Дождь',cloud+'M15 38l-2 5M25 38l-2 5M35 38l-2 5']
+    $('symbol').setAttribute('d',path)
+    $('degrees').textContent=Math.round(w.temperature_2m)+'°C'
+    $('city').textContent=city
+    $('summary').textContent=label
+    $('weather').hidden=false
+}
+</script><aside>
+<div class="bar"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 2h20v15H11l-6 5v-5H2zm2 2v11h3v3l3-3h10V4zm3 4h10v2H7z"/></svg>ЧАТ TWITCH<span id="state">Подключение…</span></div>
+<div id="feed" role="log"></div>
+</aside>
+<div id="clock"></div>
+<script>
+const channel='jeckon', userId='44404558'
+const feed=document.getElementById('feed'), state=document.getElementById('state')
+function time(){document.getElementById('clock').textContent='JST  '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tokyo'})}
+time();setInterval(time,1000)
+const extras=new Map()
+async function loadEmotes(url,extract){
+ try{
+  const res=await fetch(url,{credentials:'omit'})
+  if(!res.ok)return
+  for(const [code,src] of extract(await res.json())) extras.set(code,src)
+ }catch{}
+}
+for(const scope of ['global','users/twitch/'+userId]){
+ loadEmotes('https://api.betterttv.net/3/cached/'+(scope==='global'?'emotes/global':scope),d=>
+ (Array.isArray(d)?d:[...d.channelEmotes,...d.sharedEmotes]).map(e=>[e.code,'https://cdn.betterttv.net/emote/'+e.id+'/2x']))
+ loadEmotes('https://7tv.io/v3/'+(scope==='global'?'emote-sets/global':scope),d=>
+ (d.emote_set||d).emotes.map(e=>[e.name,'https://cdn.7tv.app/emote/'+e.id+'/2x.webp']))
+ loadEmotes('https://api.frankerfacez.com/v1/'+(scope==='global'?'set/global':'room/'+channel),d=>
+ Object.values(d.sets).flatMap(set=>set.emoticons.map(e=>[e.name,'https://cdn.frankerfacez.com/emote/'+e.id+'/1'])))
+}
+function message(tags,login,text,old=false){
+ const row=document.createElement('article')
+ row.dataset.id=tags.id||'';row.dataset.user=login
+ const badges={broadcaster:'АВТОР',moderator:'MOD',vip:'VIP',subscriber:'SUB',founder:'SUB'}
+ for(const badge of (tags.badges||'').split(',')){
+  const label=badges[badge.split('/')[0]]
+  if(typeof label==='string'){const el=document.createElement('small');el.textContent=label;row.append(el)}
+ }
+ const name=document.createElement('b')
+ name.textContent=tags['display-name']||login
+ name.style.color=/^#[0-9a-f]{6}$/i.test(tags.color)?'color-mix(in srgb,'+tags.color+' 50%,white)':'#ffbf95'
+ row.append(name)
+ const chars=Array.from(text), native=new Map()
+ for(const match of (tags.emotes||'').matchAll(/([\w-]+):(\d+)-(\d+)/g)){
+  native.set(chars.slice(+match[2],+match[3]+1).join(''),'https://static-cdn.jtvnw.net/emoticons/v2/'+match[1]+'/default/dark/2.0')
+ }
+ for(const token of text.split(/(\s+)/)){
+  const url=native.get(token)||extras.get(token)
+  if(!url){row.append(token);continue}
+  const img=new Image();img.alt=token;img.onerror=()=>img.replaceWith(token);img.src=url;row.append(img)
+ }
+ if(old)feed.prepend(row);else feed.append(row)
+ while(feed.childElementCount>32)feed.firstElementChild.remove()
+ setTimeout(()=>row.remove(),90000)
+}
+// Set to false to disable history. https://recent-messages.robotty.de/
+// Requesting history can start collection of this channel's public chat.
+const useHistory=true
+async function recent(signal,seen){
+ const url='https://recent-messages.robotty.de/api/v2/recent-messages/'+channel+
+  '?limit=20&hide_moderated_messages=true&after='+(Date.now()-600000)
+ try{
+  const response=await fetch(url,{signal,credentials:'omit',cache:'no-store'})
+  if(!response.ok)return
+  const data=await response.json()
+  if(signal.aborted||!Array.isArray(data.messages))return
+  let added=0
+  for(const line of data.messages.reverse()){
+   if(added>=10||feed.childElementCount>=32)break
+   const m=line.match(/^@([^ ]+) :([^ !]+)!\S+ PRIVMSG #(\w+) :?(.+)$/)
+   if(!m||m[3]!==channel)continue
+   const tags=Object.fromEntries(m[1].split(';').map(pair=>pair.split('=')))
+   if(!tags.id||seen.has(tags.id)||tags['rm-deleted']==='1')continue
+   const age=Date.now()-Number(tags['tmi-sent-ts']||tags['rm-received-ts'])
+   if(!Number.isFinite(age)||age>600000)continue
+   seen.add(tags.id)
+   message(tags,m[2],m[4],true)
+   added++
+  }
+ }catch{} // Live chat works independently.
+}
+function connect(){
+ const historyRequest=new AbortController(), seen=new Set()
+ let started=false
+ function preload(){
+  if(started||!useHistory||historyRequest.signal.aborted)return
+  started=true
+  const timeout=setTimeout(()=>historyRequest.abort(),5000)
+  recent(historyRequest.signal,seen).finally(()=>{clearTimeout(timeout);seen.clear()})
+ }
+ const ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443')
+ let deadline=setTimeout(()=>ws.close(),18000)
+ ws.onopen=()=>{
+  ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands')
+  ws.send('PASS SCHMOOPIIE')
+  ws.send('NICK justinfan'+Math.floor(100000+Math.random()*899999))
+ }
+ ws.onmessage=e=>{
+  for(let line of e.data.split(/\r?\n/)){
+   if(line.startsWith('PING ')){ws.send('PONG '+line.slice(5));continue}
+   let tags={}
+   if(line.startsWith('@')){
+    const end=line.indexOf(' ')
+    tags=Object.fromEntries(line.slice(1,end).split(';').map(pair=>pair.split('=')))
+    line=line.slice(end+1)
+   }
+   const m=line.match(/^:([^ !]+)(?:![^ ]+)? (\w+) ([^:]*)(?::(.*))?$/)
+   if(!m)continue
+   const [,sender,cmd,args,body]=m
+   if(cmd==='001')ws.send('JOIN #'+channel)
+   if(cmd==='RECONNECT')ws.close()
+   if(!args.trim().split(' ').includes('#'+channel))continue
+   if(['366','JOIN','ROOMSTATE'].includes(cmd)){
+    clearTimeout(deadline);state.textContent='@'+channel;state.className='ready';preload()
+   }
+   if(cmd==='PRIVMSG'&&body){
+    if(tags.id){
+     if(seen.has(tags.id)||[...feed.children].some(row=>row.dataset.id===tags.id))continue
+     seen.add(tags.id)
+     if(seen.size>100)seen.delete(seen.values().next().value)
+    }
+    message(tags,sender,body)
+   }
+   if(cmd==='CLEARMSG'||cmd==='CLEARCHAT'){historyRequest.abort()
+    for(const row of [...feed.children]){
+     if(cmd==='CLEARMSG'?row.dataset.id===tags['target-msg-id']:!body||row.dataset.user===body)row.remove()
+    }
+   }
+  }
+ }
+ ws.onclose=()=>{historyRequest.abort()
+  clearTimeout(deadline);state.textContent='Переподключение…';state.className=''
+  feed.replaceChildren();setTimeout(connect,5000)
+ }
+}
+connect()
+</script>
+<script>
+(() => {
+  const names = new Map(Object.entries({"ishikawa":["石川","ИСИКАВА"],"yamaguchi":["山口","ЯМАГУТИ"],"kanagawa":["神奈川","КАНАГАВА"],"saitama":["埼玉","САЙТАМА"],"niigata":["新潟","НИИГАТА"],"saga":["佐賀","САГА"],"tokushima":["徳島","ТОКУСИМА"],"okinawa":["沖縄","ОКИНАВА"],"ehime":["愛媛","ЭХИМЭ"],"aomori":["青森","АОМОРИ"],"shiga":["滋賀","СИГА"],"chiba":["千葉","ТИБА"],"gifu":["岐阜","ГИФУ"],"shimane":["島根","СИМАНЕ"],"hyogo":["兵庫","ХЁГО"],"toyama":["富山","ТОЯМА"],"tokyo":["東京","ТОКИО"],"yamagata":["山形","ЯМАГАТА"],"oita":["大分","ОИТА"],"miyazaki":["宮崎","МИЯДЗАКИ"],"aichi":["愛知","АЙТИ"],"kagoshima":["鹿児島","КАГОСИМА"],"fukui":["福井","ФУКУИ"],"miyagi":["宮城","МИЯГИ"],"shizuoka":["静岡","СИДЗУОКА"],"hokkaido":["北海道","ХОККАЙДО"],"ibaraki":["茨城","ИБАРАКИ"],"kyoto":["京都","КИОТО"],"yamanashi":["山梨","ЯМАНАСИ"],"kochi":["高知","КОТИ"],"tochigi":["栃木","ТОТИГИ"],"kagawa":["香川","КАГАВА"],"tottori":["鳥取","ТОТТОРИ"],"fukushima":["福島","ФУКУСИМА"],"osaka":["大阪","ОСАКА"],"nagano":["長野","НАГАНО"],"iwate":["岩手","ИВАТЭ"],"okayama":["岡山","ОКАЯМА"],"nara":["奈良","НАРА"],"mie":["三重","МИЭ"],"akita":["秋田","АКИТА"],"kumamoto":["熊本","КУМАМОТО"],"fukuoka":["福岡","ФУКУОКА"],"gunma":["群馬","ГУММА"],"nagasaki":["長崎","НАГАСАКИ"],"hiroshima":["広島","ХИРОСИМА"],"wakayama":["和歌山","ВАКАЯМА"]}))
+  const banner = document.getElementById('place')
+  const fallback = 'JECKON　 /　 IRL'
+  const endpoint = 'https://prefectures-twitch.6ananas9.workers.dev/twitch/overlay'
+  let busy = false, expiry
+  function reset() {
+    clearTimeout(expiry)
+    banner.textContent = fallback;showWeather(null)
+  }
+  async function refresh() {
+    if (busy) return
+    busy = true
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 18000)
+    try {
+      const response = await fetch(endpoint, {cache:'no-store', credentials:'omit', signal:controller.signal})
+      if (!response.ok) return reset()
+      const data = await response.json()
+      const located = data.live === true && data.channel === 'jeckon' && data.rtirl?.available === true
+      const name = located && names.get(data.rtirl.prefecture)
+      banner.textContent = name ? name[0] + '　 /　 ' + name[1] + '　 IRL' : fallback
+      if(data.weather?.source==='osaka')showWeather(data.weather,'Осака')
+      else if(located && data.weather?.source==='rtirl')showWeather(data.weather,name?.[1] || 'На месте')
+      else showWeather(null)
+      clearTimeout(expiry)
+      expiry = setTimeout(reset, 75000)
+    } catch {
+      reset()
+    } finally {
+      clearTimeout(timeout)
+      busy = false
+    }
+  }
+  window.addEventListener('offline', reset)
+  window.addEventListener('online', refresh)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { reset(); refresh() }
+  })
+  refresh()
+  setInterval(refresh, 60000)
+})()
+</script>
