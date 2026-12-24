@@ -78,7 +78,17 @@ const cans=["./jeckonBanka.png","./jeckonJager.png","./jeckonBerlo.png"]
   const heading = document.querySelector('h1')
   const [topLine, bottomLine] = heading.children
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  let index = 0
+  // The initial heading already shows phrases[0].
+  let current = phrases[0]
+  let remaining = phrases.slice(1)
+  function nextPhrase() {
+    const newCycle = !remaining.length
+    if (newCycle) remaining = phrases.filter(phrase => phrase !== current)
+    const index = Math.floor(Math.random() * remaining.length)
+    if (newCycle) remaining.push(current)
+    current = remaining.splice(index, 1)[0]
+    return current
+  }
   function fit() {
     heading.style.fontSize = ''
     const width = Math.max(topLine.offsetWidth, bottomLine.offsetWidth)
@@ -89,8 +99,7 @@ const cans=["./jeckonBanka.png","./jeckonJager.png","./jeckonBerlo.png"]
   window.addEventListener('resize', fit)
   setInterval(async () => {
     if (!reduced.matches) await heading.animate([{opacity:1},{opacity:0}], 240).finished
-    index = (index + 1) % phrases.length
-    const [first, last] = phrases[index]
+    const [first, last] = nextPhrase()
     topLine.textContent = first
     bottomLine.firstChild.nodeValue = last
     fit()
