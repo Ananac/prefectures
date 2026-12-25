@@ -1,40 +1,139 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><title>Ловим сигнал • Osaka IRL</title>
-<style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;font:600 1.45vw "Segoe UI",sans-serif;color:#fff7e8;background:linear-gradient(90deg,#100e20 0%,#120e20f5 24%,#130f2299 39%,transparent 57%),linear-gradient(0deg,#100b1c 0%,#100b1c 6%,transparent 22%),url(./osaka.png) center/cover no-repeat #100e20;height:100vh}
-header{position:absolute;top:0;left:0;width:47vw;height:13.5vh;background:#100e20;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);display:flex;align-items:center;padding-left:4vw;gap:1vw;color:#ffc883;letter-spacing:.22em;font-size:1.15vw}
-header:before{content:"";background:#ff795b;box-shadow:0 0 1vw #ff513e;border-radius:50%;width:.75vw;height:.75vw;animation:blink 1.6s infinite alternate}
-main{position:absolute;left:4vw;top:21vh}h1{font:900 5.35vw/.99 "Segoe UI",sans-serif;letter-spacing:-.055em;margin:0 0 3vh;text-transform:uppercase}strong{color:#ff986d}p{font-weight:400;color:#eee2df;margin:0;line-height:1.45}
-#clock{position:absolute;right:3vw;bottom:2vh;font:600 1.1vw Consolas,monospace;letter-spacing:.12em;text-shadow:0 1px 5px #000}
-em{animation:blink 1.4s ease-in-out infinite alternate;font-style:normal}
-@keyframes blink{from{opacity:.28}to{opacity:1}}
-@keyframes enter{from{opacity:0;transform:translateY(1.2vh)}}
-@keyframes expire{to{opacity:0}}
-aside{position:absolute;right:3vw;top:6vh;width:32vw;height:85vh;display:flex;flex-direction:column;border:1px solid #ffdfcd35;border-radius:1.2vw;overflow:hidden;background:rgba(10,8,24,.88);text-shadow:0 1px 4px #100e20}
-.bar{display:flex;align-items:center;gap:.7vw;margin:0 1.45vw;padding:2.4vh 0;border-bottom:1px solid #fff2;color:#ffc69e;font-size:1vw;letter-spacing:.16em}
-.bar svg{width:1.4vw;fill:currentColor}
-#state{margin-left:auto;font-size:.78vw;letter-spacing:.04em;color:#ffe2cc}
-#state:before{content:"";display:inline-block;width:.48vw;height:.48vw;border-radius:50%;background:#ff936a;margin-right:.5vw}
-#state.ready:before{background:#77edbd;box-shadow:0 0 .6vw #77edbd99}
-#feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask-image:linear-gradient(transparent,#000 12%);padding:0 1.45vw 1.5vh}
-article{flex:none;font:500 1.28vw/1.38 "Segoe UI",sans-serif;color:white;overflow-wrap:anywhere;white-space:pre-wrap;padding:1.05vh 0;animation:enter .24s ease-out,expire 3s 87s forwards}
-article b{font-weight:750;margin-right:.55vw}
-article img{height:1.55em;vertical-align:middle;max-width:4em;object-fit:contain}
-article small{background:#ffad7d;color:#23152b;border-radius:.24vw;font:bold .72vw "Segoe UI";padding:.12vw .25vw;vertical-align:middle;margin-right:.35vw;text-shadow:none}
-#feed:empty:after{content:"Ждём сообщения…";color:#eee2df;font-size:1.12vw;padding-bottom:1vh}
-@media(prefers-reduced-motion:reduce){article,em,header:before{animation:none}}
-</style><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-body{isolation:isolate}
-#drift{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
-#drift{z-index:-1}
-header{background:none;width:58vw;padding-left:5vw;top:3.5vh;font-size:1.24vw}
-main{left:5vw;top:26vh}
-h1{font-size:6.55vw;letter-spacing:-.052em;line-height:1.03;height:13.5vw;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
-h1>span,h1>strong{width:max-content}
-main p{font-size:1.38vw;line-height:1.55;text-shadow:0 2px 6px #110d25}
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Jeckon — Перерыв в эфире</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Oswald, SIL OFL 1.1
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
 
-#clock{color:#ffd2ad}
-#drift img{position:absolute;bottom:-25vh;left:var(--x);width:var(--w);filter:drop-shadow(0 .45vw .6vw #130b2e88);animation:rise var(--d) linear infinite var(--delay);opacity:0}
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+<style>
+@font-face{font-family:Oswald;src:url(./oswald.ttf);font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;background:#171c21;color:#182025;overflow:hidden;font:500 1.4vw/1.35 "Segoe UI",sans-serif}
+#poster{position:absolute;inset:0 34% 0 0;background:#f5efdc;overflow:hidden}
+canvas,#grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#grain{opacity:.16;mix-blend-mode:multiply;z-index:3}
+header{position:absolute;top:5.6vh;left:5vw;right:3vw;display:flex;align-items:center;gap:1vw}
+header b,.bar b{font:700 2vw/1 Oswald;letter-spacing:-.02em}
+header b{transform:skew(-9deg);font-size:2.4vw}
+header svg{width:3vw;fill:#e4381c}
+#place{margin-left:auto;font:700 1.18vw "Segoe UI",sans-serif;letter-spacing:.06em}
+main{position:absolute;top:17vh;left:5vw}
+h1{margin:0;display:flex;flex-direction:column;justify-content:center;height:38vh;font:700 9.4vw/.99 Oswald;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+h1>*{width:max-content}strong{font-weight:inherit}em{font-style:normal;color:#df361a;letter-spacing:0}
+main p{margin:3.3vh 0 0;font-size:1.49vw;line-height:1.38;font-weight:600;letter-spacing:-.022em}
+footer{position:absolute;bottom:5.5vh;left:5vw;right:3vw;display:flex;align-items:center;color:#faf2dd;gap:2vw}
+#clock{font:700 1.54vw Consolas,monospace;letter-spacing:.02em}
+#weather:not([hidden]){display:flex;align-items:center;gap:.65vw;margin-left:auto}
+#weather svg{width:2vw;height:2vw;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+#degrees{font:bold 1.55vw Consolas}
+#conditions{display:flex;gap:.7vw;font-size:1.1vw;align-items:center}
+#city{font-weight:700}#summary{color:#e0dbcc}#credit{color:inherit;font-size:1vw;text-decoration:none}
+aside{position:absolute;inset:0 0 0 66%;display:flex;flex-direction:column;background:#191f25;color:#f6f1e6;padding:5.6vh 5vw 5.5vh 2.5vw}
+.bar{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #efe9da;margin-bottom:1vh;padding-bottom:2.3vh}
+#state{font:600 1.05vw Consolas;color:#bbc0c3}
+#state.ready:before{content:"";width:.6vw;height:.6vw;background:#f55532;display:inline-block;margin-right:.55vw;border-radius:50%}
+#feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask-image:linear-gradient(transparent,#000 9%)}
+#feed:empty:after{content:"Ждём сообщения…";font-size:1.25vw;color:#b8bdbb}
+article{flex:none;font:500 1.32vw/1.36 "Segoe UI",sans-serif;overflow-wrap:anywhere;white-space:pre-wrap;padding:.93vh 0;animation:enter .24s ease-out,expire 3s 87s forwards}
+article b{font-weight:750;margin-right:.6vw}article img{height:1.5em;vertical-align:middle;max-width:4em;object-fit:contain}
+article small{color:#ff926d;border:1px solid;padding:.08vw .2vw;font:bold .69vw Consolas;vertical-align:middle;margin-right:.4vw}
+@keyframes enter{from{opacity:0;transform:translateY(.6vh)}}@keyframes expire{to{opacity:0}}
+#poster{right:30%}aside{left:70%;padding-right:3vw}
+#scene{position:absolute;width:100%;height:100%;object-fit:cover}
+main{top:12vh}h1{font-size:6vw;height:22vh}main p{margin-top:1.8vh;font-size:1.21vw}main br{display:none}
+footer{right:31vw;bottom:3vh;text-shadow:0 1px 5px #111}
+#poster:after{content:"";position:absolute;inset:80% 40% 0 0;background:linear-gradient(transparent,#101820ef);mask-image:linear-gradient(90deg,black 87%,transparent);pointer-events:none}footer{z-index:2}#drift img{position:absolute;bottom:-25vh;left:var(--x);width:var(--w);filter:drop-shadow(0 .45vw .6vw #130b2e88);animation:rise var(--d) linear infinite var(--delay);opacity:0}
 @keyframes rise{
  0%{transform:translate(0,0) rotate(-38deg);opacity:0}
  17%{opacity:var(--o)}
@@ -44,21 +143,23 @@ main p{font-size:1.38vw;line-height:1.55;text-shadow:0 2px 6px #110d25}
  100%{transform:translate(3vw,-145vh) rotate(24deg);opacity:0}
 }
 
-@media(prefers-reduced-motion:reduce){#drift img{animation:none}}
-</style>
-<div id="drift" aria-hidden="true"></div>
-<script>
-(()=>{
-const cans=["./jeckonBanka.png","./jeckonJager.png","./jeckonBerlo.png"]
+@media(prefers-reduced-motion:reduce){#drift img{animation:none}}</style>
+<section id="poster">
+<img id="scene" alt="" src="./fuji.png">
+<div id="drift" aria-hidden="true"><img alt="" src="./jeckonBanka.png"><img alt="" src="./jeckonJager.png"><img alt="" src="./jeckonBerlo.png"></div>
+
+<header><svg viewBox="0 0 48 40"><path d="M1 28h8v11H1zM13 20h8v19h-8zM25 11h8v28h-8zM37 1h8v38h-8z"/></svg><b>JECKON</b><span id="place">ЯПОНИЯ　 /　 IRL</span></header>
+<main><h1><span>Ловим</span><strong>сигнал<em>…</em></strong></h1><p>Связь прервалась.<br> Скоро продолжим прогулку.</p></main>
+<footer><div id="clock"></div><section id="weather" hidden><svg viewBox="0 0 48 48"><path id="symbol"/></svg><span id="degrees"></span><div id="conditions"><b id="city"></b><span id="summary"></span></div><a id="credit" aria-label="Open-Meteo" title="Open-Meteo · CC BY 4.0" href="https://open-meteo.com/" target="_blank" rel="noopener">ⓘ</a></section></footer>
+</section>
+<aside><div class="bar"><b>ЧАТ</b><span id="state">Подключение…</span></div><div id="feed" role="log"></div></aside>
+<script>(()=>{const cans=Array.from(document.querySelectorAll('#drift img'),i=>i.src);document.getElementById('drift').replaceChildren();
 ;[[40,5.3,16,6,.96],[58,4.6,19,13,.85],[40,2.1,24,19,.48],[60,2.4,23,5,.55],[43,2.7,20,1,.68],[55,5.4,18,8,.94],[41,3.1,22,0,.7]].forEach(([x,w,d,t,o],i)=>{
  const img=new Image();img.src=cans[i%3];img.alt=''
- img.style.cssText='--x:'+x+'vw;--w:'+w+'vw;--d:'+d+'s;--delay:-'+t+'s;--o:'+o
+ img.style.cssText='--x:'+[37,61,39,64,38,60,40][i]+'vw;--w:'+w+'vw;--d:'+d+'s;--delay:-'+t+'s;--o:'+o
  document.getElementById('drift').append(img)
 })
-})()
-</script>
-<header id="place">JECKON　 /　 IRL</header>
-<main><h1><span>Ловим</span><strong>сигнал<em>…</em></strong></h1><p>Как только вернётся интернет,<br>продолжим прогулку.</p></main>
+})()</script>
 <script>
 (() => {
   const phrases = [
@@ -92,7 +193,7 @@ const cans=["./jeckonBanka.png","./jeckonJager.png","./jeckonBerlo.png"]
   function fit() {
     heading.style.fontSize = ''
     const width = Math.max(topLine.offsetWidth, bottomLine.offsetWidth)
-    if (width > innerWidth * .335) heading.style.fontSize = 6.55 * innerWidth * .335 / width + 'vw'
+    if (width > innerWidth * .33) heading.style.fontSize = 6 * innerWidth * .33 / width + 'vw'
   }
   fit()
   document.fonts.ready.then(fit)
@@ -107,16 +208,6 @@ const cans=["./jeckonBanka.png","./jeckonJager.png","./jeckonBerlo.png"]
   }, 60000)
 })()
 </script>
-<style>
-#weather{position:absolute;top:65vh;left:5vw;display:grid;grid-template-columns:auto auto auto;gap:.3vw 1.1vw;align-items:center;padding:1.1vw 1.4vw;border:1px solid #ffd6ac42;border-radius:1.1vw;background:#100e20c9;color:#ffbf95}
-#weather[hidden]{display:none}
-#weather svg{width:3.2vw;height:3.2vw;stroke:currentColor;fill:none;stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}
-#degrees{font-size:2.6vw;color:#fff7e8;font-weight:800}
-#conditions{font-size:1.05vw;color:#eee2df;border-left:1px solid #ffbd944d;padding-left:1vw}
-#city{display:block;color:#ffb28d;font-size:1.23vw}
-#credit{color:#dccce0;font-size:1vw;text-decoration:none;grid-column:4;grid-row:1;align-self:center}
-</style>
-<section id="weather" hidden><svg viewBox="0 0 48 48"><path id="symbol"/></svg><span id="degrees"></span><div id="conditions"><b id="city"></b><span id="summary"></span></div><a id="credit" aria-label="Open-Meteo" title="Open-Meteo · CC BY 4.0" href="https://open-meteo.com/" target="_blank" rel="noopener">ⓘ</a></section>
 <script>
 function showWeather(w,city){
  const $=id=>document.getElementById(id)
@@ -136,11 +227,7 @@ function showWeather(w,city){
     $('summary').textContent=label
     $('weather').hidden=false
 }
-</script><aside>
-<div class="bar"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 2h20v15H11l-6 5v-5H2zm2 2v11h3v3l3-3h10V4zm3 4h10v2H7z"/></svg>ЧАТ TWITCH<span id="state">Подключение…</span></div>
-<div id="feed" role="log"></div>
-</aside>
-<div id="clock"></div>
+</script>
 <script>
 const channel='jeckon', userId='44404558'
 const feed=document.getElementById('feed'), state=document.getElementById('state')
@@ -273,7 +360,7 @@ connect()
 (() => {
   const names = new Map(Object.entries({"ishikawa":["石川","ИСИКАВА"],"yamaguchi":["山口","ЯМАГУТИ"],"kanagawa":["神奈川","КАНАГАВА"],"saitama":["埼玉","САЙТАМА"],"niigata":["新潟","НИИГАТА"],"saga":["佐賀","САГА"],"tokushima":["徳島","ТОКУСИМА"],"okinawa":["沖縄","ОКИНАВА"],"ehime":["愛媛","ЭХИМЭ"],"aomori":["青森","АОМОРИ"],"shiga":["滋賀","СИГА"],"chiba":["千葉","ТИБА"],"gifu":["岐阜","ГИФУ"],"shimane":["島根","СИМАНЕ"],"hyogo":["兵庫","ХЁГО"],"toyama":["富山","ТОЯМА"],"tokyo":["東京","ТОКИО"],"yamagata":["山形","ЯМАГАТА"],"oita":["大分","ОИТА"],"miyazaki":["宮崎","МИЯДЗАКИ"],"aichi":["愛知","АЙТИ"],"kagoshima":["鹿児島","КАГОСИМА"],"fukui":["福井","ФУКУИ"],"miyagi":["宮城","МИЯГИ"],"shizuoka":["静岡","СИДЗУОКА"],"hokkaido":["北海道","ХОККАЙДО"],"ibaraki":["茨城","ИБАРАКИ"],"kyoto":["京都","КИОТО"],"yamanashi":["山梨","ЯМАНАСИ"],"kochi":["高知","КОТИ"],"tochigi":["栃木","ТОТИГИ"],"kagawa":["香川","КАГАВА"],"tottori":["鳥取","ТОТТОРИ"],"fukushima":["福島","ФУКУСИМА"],"osaka":["大阪","ОСАКА"],"nagano":["長野","НАГАНО"],"iwate":["岩手","ИВАТЭ"],"okayama":["岡山","ОКАЯМА"],"nara":["奈良","НАРА"],"mie":["三重","МИЭ"],"akita":["秋田","АКИТА"],"kumamoto":["熊本","КУМАМОТО"],"fukuoka":["福岡","ФУКУОКА"],"gunma":["群馬","ГУММА"],"nagasaki":["長崎","НАГАСАКИ"],"hiroshima":["広島","ХИРОСИМА"],"wakayama":["和歌山","ВАКАЯМА"]}))
   const banner = document.getElementById('place')
-  const fallback = 'JECKON　 /　 IRL'
+  const fallback = 'ЯПОНИЯ　 /　 IRL'
   const endpoint = 'https://prefectures-twitch.6ananas9.workers.dev/twitch/overlay'
   let busy = false, expiry
   function reset() {
