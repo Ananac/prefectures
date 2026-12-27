@@ -7,7 +7,7 @@ interface Env {
 }
 
 let token: { id: string; value: string; until: number } | undefined;
-async function streams(env: Env, channel: string) {
+async function helix(env: Env, path: string, retry = true): Promise<any[]> {
     const id = env.TWITCH_CLIENT_ID;
     if (!token || token.id !== id || token.until <= Date.now()) {
         const response = await fetch('https://id.twitch.tv/oauth2/token', {
@@ -22,10 +22,34 @@ async function streams(env: Env, channel: string) {
         if (!auth.access_token || !auth.expires_in) throw new Error('Invalid token');
         token = { id, value: auth.access_token, until: Date.now() + (auth.expires_in - 60) * 1000 };
     }
-    return fetch('https://api.twitch.tv/helix/streams?user_login=' + channel + '&type=live', {
+    const response = await fetch('https://api.twitch.tv/helix/' + path, {
         headers: { 'Client-Id': id, Authorization: 'Bearer ' + token.value },
         signal: AbortSignal.timeout(4000),
     });
+    if (retry && response.status === 401) {
+        await response.body?.cancel();
+        token = undefined;
+        return helix(env, path, false);
+    }
+    if (!response.ok) throw new Error('Helix');
+    const { data } = await response.json();
+    if (!Array.isArray(data)) throw new Error('Invalid Helix response');
+    return data;
+}
+
+async function chatBadges(env: Env) {
+    const global = await helix(env, 'chat/badges/global');
+    const local = await helix(env, 'chat/badges?broadcaster_id=44404558');
+    const badges: Record<string, { url: string; title: string }> = {};
+    for (const set of [...global, ...local]) {
+        for (const version of set.versions) {
+            badges[set.set_id + '/' + version.id] = {
+                url: version.image_url_4x || version.image_url_2x || version.image_url_1x,
+                title: version.title,
+            };
+        }
+    }
+    return { body: { badges }, ttl: 86400 };
 }
 
 async function weather(fix: { latitude: number; longitude: number } | null) {
@@ -50,15 +74,7 @@ async function weather(fix: { latitude: number; longitude: number } | null) {
 }
 
 async function status(env: Env, channel: string, overlay: boolean) {
-    let result = await streams(env, channel);
-    if (result.status === 401) {
-        await result.body?.cancel();
-        token = undefined;
-        result = await streams(env, channel);
-    }
-    if (!result.ok) throw new Error('Helix');
-    const { data } = await result.json();
-    if (!Array.isArray(data)) throw new Error('Invalid stream list');
+    const data = await helix(env, 'streams?user_login=' + channel + '&type=live');
     const stream = data[0];
     const location = stream && channel === 'jeckon'
         ? await publicLocation(stream.user_id, stream.started_at)
@@ -95,20 +111,21 @@ export default {
     async fetch(request: Request, env: Env, ctx: { waitUntil(task: Promise<void>): void }) {
         const url = new URL(request.url);
         const overlay = url.pathname === '/twitch/overlay';
-        if (!overlay && url.pathname !== '/twitch/status') return new Response(null, { status: 404 });
+        const badges = url.pathname === '/twitch/badges';
+        if (!badges && !overlay && url.pathname !== '/twitch/status') return new Response(null, { status: 404 });
         if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
         const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
         if (!env.TWITCH_CLIENT_ID || !env.TWITCH_CLIENT_SECRET) {
             return Response.json({ error: 'not_configured' }, { headers, status: 503 });
         }
         // Ignore query strings so they cannot be used to bypass caching.
-        const channel = env.TWITCH_CHANNEL === 'robcdee' ? 'robcdee' : 'jeckon';
+        const channel = !badges && env.TWITCH_CHANNEL === 'robcdee' ? 'robcdee' : 'jeckon';
         const key = new Request(url.origin + url.pathname + '?v=2&channel=' + channel);
         const cache = (caches as CacheStorage & { default: Cache }).default;
         const hit = await cache.match(key);
         if (hit) return clientResponse(hit);
         try {
-            const result = await status(env, channel, overlay).catch(async error => {
+            const result = badges ? await chatBadges(env) : await status(env, channel, overlay).catch(async error => {
                 if (!overlay) throw error;
                 return { body: { live: false, rtirl: { available: false, prefecture: null },
                     weather: await weather(null) }, ttl: 30 };
