@@ -40,10 +40,10 @@ async function convertPhoto(photo) {
 
 const directory = 'public/overlay/instagram';
 const dryRun = process.argv.includes('--dry-run');
-const cities = new Map([
-    ['DausfL9mm9u', 'Отару'],
-    ['DVqQJcAGudw', 'Саппоро'],
-    ['DUDNdkgEYoQ', 'Мацусима'],
+const locationNames = new Map([
+    ['小樽', 'Отару'],
+    ['北海道神宮', 'Саппоро'],
+    ['松島', 'Мацусима'],
 ]);
 const albums = [];
 const files = new Set();
@@ -68,7 +68,8 @@ for (const post of posts) {
     if (!photos.length) continue;
     const text = post.edge_media_to_caption?.edges[0]?.node.text ?? '';
     const caption = text.replace(/(?:\s*#[\p{L}\p{M}\p{N}_]+)+\s*$/u, '').trim();
-    albums.push({ code, city: cities.get(code) ?? post.location?.name ?? '', caption, photos });
+    const location = post.location?.name?.trim() || '';
+    albums.push({ code, city: locationNames.get(location) ?? location, caption, photos });
     console.log(code, photos.length, 'photos, skipped videos:', frames.length - photos.length);
     if (albums.length === 3) break;
 }

@@ -10,6 +10,7 @@ async function startGallery() {
     const post = document.querySelector('#post');
     const caption = document.querySelector('#caption');
     const counter = document.querySelector('#counter');
+    const progress = document.querySelector('#progress span');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const buttons = albums.map(({ city }, i) => {
         const button = document.createElement('button');
@@ -21,9 +22,14 @@ async function startGallery() {
 
     let album = 0, index = 0, request = 0, timer, paused = false;
 
-    function schedule() {
-        clearTimeout(timer);
-        if (!paused) timer = setTimeout(() => move(1), 6000);
+    function startSlide() {
+        timer?.cancel();
+        timer = progress.animate(
+            [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+            { duration: 6000, fill: 'forwards', easing: reduced.matches ? 'steps(6)' : 'linear' }
+        );
+        timer.onfinish = () => move(1);
+        if (paused) timer.pause();
     }
 
     function updateCounter() {
@@ -41,7 +47,7 @@ async function startGallery() {
     }
 
     async function show(a, n, attempts = 0) {
-        clearTimeout(timer);
+        if (timer) timer.onfinish = null;
         const serial = ++request;
         const item = albums[a];
         const frame = item.photos[n];
@@ -53,13 +59,15 @@ async function startGallery() {
         } catch {
             if (serial !== request) return;
             if (attempts >= albums.length) {
-                timer = setTimeout(() => show(a, n), 30000);
+                setTimeout(() => {
+                    if (serial === request) show(a, n);
+                }, 30000);
                 return;
             }
             return show((a + 1) % albums.length, 0, attempts + 1);
         }
         if (serial !== request) return;
-        const last = gallery.lastElementChild;
+        const last = gallery.querySelector('img:last-child');
         gallery.append(image);
         if (last && !reduced.matches) {
             image.animate([{ opacity: 0 }, { opacity: 1 }], 550).finished.then(() => last.remove());
@@ -67,7 +75,7 @@ async function startGallery() {
 
         if (!last || album !== a) {
             meta.hidden = false;
-            post.querySelector('b').textContent = item.city;
+            post.querySelector('b').textContent = item.city?.trim() || '';
             caption.textContent = item.caption;
             caption.scrollTop = 0;
             buttons.forEach((button, i) => button.classList.toggle('active', i === a));
@@ -80,7 +88,7 @@ async function startGallery() {
         const overflow = caption.scrollHeight - caption.clientHeight;
         caption.scrollTo({ top: overflow * n / Math.max(1, item.photos.length - 1),
             behavior: reduced.matches ? 'instant' : 'smooth' });
-        schedule();
+        startSlide();
     }
 
     gallery.onclick = () => move(1);
@@ -91,7 +99,8 @@ async function startGallery() {
             event.preventDefault();
             paused = !paused;
             updateCounter();
-            schedule();
+            if (paused) timer?.pause();
+            else timer?.play();
         }
     });
     await show(0, 0);
