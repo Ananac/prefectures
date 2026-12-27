@@ -399,6 +399,21 @@ connect()
   const banner = document.getElementById('place')
   const fallback = 'ЯПОНИЯ　 /　 IRL'
   const endpoint = twitchApi + 'overlay'
+  let osakaForecast
+  async function fallbackWeather() {
+    if (osakaForecast?.expires > Date.now()) return osakaForecast.current
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=34.6864&longitude=135.52&current=temperature_2m,weather_code,is_day'
+    try {
+      const response = await fetch(url, {signal: AbortSignal.timeout(5000)})
+      if (!response.ok) return null
+      const {current} = await response.json()
+      if (!Number.isFinite(current?.temperature_2m) || !Number.isInteger(current.weather_code)) return null
+      osakaForecast = {current, expires: Date.now() + 600000}
+      return current
+    } catch {
+      return null
+    }
+  }
   let busy = false, expiry
   function reset() {
     clearTimeout(expiry)
@@ -411,18 +426,19 @@ connect()
     const timeout = setTimeout(() => controller.abort(), 18000)
     try {
       const response = await fetch(endpoint, {cache:'no-store', credentials:'omit', signal:controller.signal})
-      if (!response.ok) return reset()
+      if (!response.ok) throw new Error('Overlay unavailable')
       const data = await response.json()
       const located = data.live === true && data.channel === 'jeckon' && data.rtirl?.available === true
       const name = located && names.get(data.rtirl.prefecture)
       banner.textContent = name ? name[0] + '　 /　 ' + name[1] + '　 IRL' : fallback
       if(data.weather?.source==='osaka')showWeather(data.weather,'Осака')
       else if(located && data.weather?.source==='rtirl')showWeather(data.weather,name?.[1] || 'На месте')
-      else showWeather(null)
+      else showWeather(await fallbackWeather(), 'Осака')
       clearTimeout(expiry)
       expiry = setTimeout(reset, 75000)
     } catch {
       reset()
+      showWeather(await fallbackWeather(), 'Осака')
     } finally {
       clearTimeout(timeout)
       busy = false
