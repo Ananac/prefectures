@@ -1,0 +1,55 @@
+name: Sync Instagram photos
+on:
+  schedule:
+    - cron: '43 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check for new photos without publishing
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-instagram.yml', 'scripts/sync-instagram.mjs']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: instagram-sync
+  cancel-in-progress: false
+
+jobs:
+  photos:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Sync the three most recent photo posts
+        env:
+          PREVIEW: ${{ github.event_name == 'push' || inputs.dry_run == true }}
+        run: |
+          if [ "$PREVIEW" = true ]; then
+            node scripts/sync-instagram.mjs --dry-run
+          else
+            node scripts/sync-instagram.mjs
+          fi
+      - name: Publish changed photos and trigger Pages
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- public/overlay/instagram
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Instagram photos for the OBS overlay"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

@@ -7,5 +7,5 @@ const path = 'dist/overlay/index.html';
 const html = readFileSync(path, 'utf8');
 if (!html.includes('__OVERLAY_VERSION__')) throw new Error('Missing OBS revision marker');
 writeFileSync(path, html.replace('__OVERLAY_VERSION__', version)
-    .replaceAll(/\.\/[\w-]+\.png/g, asset => asset + '?v=' + version));
+    .replace('./gallery.js', './gallery.js?v=' + version));
 writeFileSync('dist/overlay/version.json', JSON.stringify({ version }));
