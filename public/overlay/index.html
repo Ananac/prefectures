@@ -431,14 +431,15 @@ connect()
       const located = data.live === true && data.channel === 'jeckon' && data.rtirl?.available === true
       const name = located && names.get(data.rtirl.prefecture)
       banner.textContent = name ? name[0] + '　 /　 ' + name[1] + '　 IRL' : fallback
-      if(data.weather?.source==='osaka')showWeather(data.weather,'Осака')
-      else if(located && data.weather?.source==='rtirl')showWeather(data.weather,name?.[1] || 'На месте')
-      else showWeather(await fallbackWeather(), 'Осака')
+      if (located) {
+        showWeather(data.weather?.source === 'rtirl' ? data.weather : null, name?.[1] || 'На месте')
+      } else {
+        showWeather(data.weather?.source === 'osaka' ? data.weather : await fallbackWeather(), 'Осака')
+      }
       clearTimeout(expiry)
       expiry = setTimeout(reset, 75000)
     } catch {
       reset()
-      showWeather(await fallbackWeather(), 'Осака')
     } finally {
       clearTimeout(timeout)
       busy = false

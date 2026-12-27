@@ -33,12 +33,14 @@ test('Twitch status exposes only coarse RTIRL data from the current public sessi
             case 'id.twitch.tv': return Response.json({ access_token: 'mock', expires_in: 3600 });
             case 'api.twitch.tv': return Response.json({ data: streams });
             case 'api.open-meteo.com':
+                assert.equal(init.redirect, 'manual');
                 forecastUrl = new URL(url);
                 return Response.json({ latitude: 35.6, longitude: 139.7, current: conditions });
             default:
                 requests++;
                 assert.equal(url, 'https://rtirl-a1d7f-default-rtdb.firebaseio.com/locations/twitch:44404558.json');
                 assert.equal(init.cache, 'no-store');
+                assert.equal(init.redirect, 'manual');
                 return feed();
         }
     });

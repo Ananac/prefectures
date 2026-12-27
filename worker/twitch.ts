@@ -60,7 +60,7 @@ async function weather(fix: { latitude: number; longitude: number } | null) {
     url.searchParams.set('current', 'temperature_2m,weather_code,is_day');
     try {
         const response = await fetch(url.href, {
-            cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3000),
+            cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(3000),
         });
         if (!response.ok) return null;
         // The provider also returns grid coordinates. Only forward weather values.
@@ -120,7 +120,7 @@ export default {
         }
         // Ignore query strings so they cannot be used to bypass caching.
         const channel = !badges && env.TWITCH_CHANNEL === 'robcdee' ? 'robcdee' : 'jeckon';
-        const key = new Request(url.origin + url.pathname + '?v=2&channel=' + channel);
+        const key = new Request(url.origin + url.pathname + '?v=5&channel=' + channel);
         const cache = (caches as CacheStorage & { default: Cache }).default;
         const hit = await cache.match(key);
         if (hit) return clientResponse(hit);

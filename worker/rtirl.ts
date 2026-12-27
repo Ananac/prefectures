@@ -12,7 +12,7 @@ export async function publicLocation(userId: string, startedAt: string) {
     if (userId !== channelId || !Number.isFinite(start)) return null;
     try {
         const response = await fetch(endpoint, {
-            signal: AbortSignal.timeout(2000), cache: 'no-store', redirect: 'error',
+            signal: AbortSignal.timeout(2000), cache: 'no-store', redirect: 'manual',
         });
         if (!response.ok) return null;
         const data = await response.json();
