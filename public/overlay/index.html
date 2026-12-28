@@ -106,8 +106,8 @@ header b,.bar b{font:700 2vw/1 Oswald;letter-spacing:-.02em}
 header b{transform:skew(-9deg);font-size:2.4vw}
 header svg{width:3vw;fill:#ad492b80}
 #place{margin-left:auto;font:700 1vw "Segoe UI",sans-serif;letter-spacing:.06em}
-main{position:absolute;top:15vh;left:2.2vw;display:flex;flex-direction:column;align-items:flex-start;gap:2vh}
-h1{margin:0;display:flex;flex-direction:column;font:700 4.6vw/.99 Oswald;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+main{position:absolute;top:15vh;left:2.2vw}
+h1{position:absolute;left:2.2vw;top:69vh;margin:0;display:flex;flex-direction:column;font:700 4.6vw/.99 Oswald;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
 h1>*{width:max-content}strong{font-weight:inherit}em{font-style:normal;color:#df361a;letter-spacing:0}
 main p{margin:0;width:23vw;font-size:1.58vw;line-height:1.3;font-weight:600}
 footer{position:absolute;bottom:4vh;left:2.2vw;right:44.2vw;display:flex;align-items:center;gap:.6vw}
@@ -131,7 +131,7 @@ article img.badge{width:1em;height:1em;vertical-align:-.12em;margin-right:.22em}
 #gallery img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 #progress{position:absolute;inset:auto 0 0;height:max(3px,.55vh);background:#171c2170;z-index:1}
 #progress span{display:block;height:100%;background:#ff663c;transform:scaleX(0);transform-origin:left}
-#meta{position:absolute;left:2.2vw;top:46vh;bottom:11vh;width:23.6vw;border-top:1px solid #b8b3a9;padding-top:2.2vh;font-size:1.05vw;color:#44494b}
+#meta{position:absolute;left:2.2vw;top:27vh;bottom:34vh;width:23.6vw;border-top:1px solid #b8b3a9;padding-top:2.2vh;font-size:1.05vw;color:#44494b}
 #meta a{color:inherit;text-decoration:none}
 #account{font-weight:700;display:flex;align-items:center;gap:.6vw}
 #account svg{width:1.25vw;color:#ce3e21}
@@ -158,13 +158,13 @@ button:before{content:'';display:block;height:.32vh;background:#cfcabb}button.ac
 </header>
 <main>
   <p>Связь прервалась.<br>Скоро продолжим прогулку.</p>
-  <h1><span>Ловим</span><strong>сигнал<em>…</em></strong></h1>
 </main>
 <section id="gallery"><div id="progress" aria-hidden="true"><span></span></div></section>
 <div id="meta" hidden><div class="intro">А пока посмотрите фото из Инстаграма</div>
 <a id="account" href="https://www.instagram.com/jeckon_japan/" target="_blank"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.3"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="4.5"/><circle cx="18" cy="6" r=".6"/></svg>@jeckon_japan</a>
 <a id="post" target="_blank"><b></b><div id="caption"></div></a>
 <nav aria-label="Публикации"></nav><output id="counter"></output></div>
+<h1><span>Ловим</span><strong>сигнал<em>…</em></strong></h1>
 <footer><div id="clock"></div><section id="weather" hidden><svg viewBox="0 0 48 48"><path id="symbol"/></svg><span id="degrees"></span><div id="conditions"><b id="city"></b><span id="summary"></span></div><a id="credit" aria-label="Open-Meteo" title="Open-Meteo · CC BY 4.0" href="https://open-meteo.com/" target="_blank" rel="noopener">ⓘ</a></section></footer>
 </section>
 <aside><div class="bar"><b>ЧАТ</b><span id="state">Подключение…</span></div><div id="feed" role="log"></div></aside>
