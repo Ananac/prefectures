@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'n
 import sharp from 'sharp';
 
 const profile = 'jeckon_japan';
+const postLimit = 6;
 const endpoint = 'https://www.instagram.com/' + profile + '/embed/';
 
 async function request(url) {
@@ -44,6 +45,9 @@ const locationNames = new Map([
     ['小樽', 'Отару'],
     ['北海道神宮', 'Саппоро'],
     ['松島', 'Мацусима'],
+    ['仙台大觀音', 'Сендай'],
+    ['Osaka, Japan', 'Осака'],
+    ['天橋立', 'Аманохасидатэ'],
 ]);
 const albums = [];
 const files = new Set();
@@ -54,7 +58,7 @@ for (const post of posts) {
     if (!/^[\w-]+$/.test(code) || !Number.isFinite(post.taken_at_timestamp)) {
         throw new Error('Invalid Instagram post');
     }
-    if (albums.some(album => album.code === code)) continue;
+    if (albums.some(album => album.code === code)) throw new Error('Duplicate Instagram post');
     const frames = post.edge_sidecar_to_children?.edges.map(edge => edge.node) ?? [post];
     const photos = [];
     for (const [index, frame] of frames.entries()) {
@@ -71,9 +75,9 @@ for (const post of posts) {
     const location = post.location?.name?.trim() || '';
     albums.push({ code, city: locationNames.get(location) ?? location, caption, photos });
     console.log(code, photos.length, 'photos, skipped videos:', frames.length - photos.length);
-    if (albums.length === 3) break;
+    if (albums.length === postLimit) break;
 }
-if (albums.length !== 3) throw new Error('Incomplete timeline; keeping previous gallery');
+if (posts.length < postLimit || !albums.length) throw new Error('Incomplete timeline; keeping previous gallery');
 
 // Finish every download and decode before replacing the published selection.
 const converted = new Map();

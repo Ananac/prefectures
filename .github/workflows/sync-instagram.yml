@@ -32,7 +32,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Sync the three most recent photo posts
+      - name: Sync photos from the six latest Instagram posts
         env:
           PREVIEW: ${{ github.event_name == 'push' || inputs.dry_run == true }}
         run: |
