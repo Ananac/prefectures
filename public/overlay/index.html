@@ -124,10 +124,10 @@ aside{position:absolute;inset:0 0 0 70%;display:flex;flex-direction:column;backg
 #state.ready:before{content:"";width:.6vw;height:.6vw;background:#f55532;display:inline-block;margin-right:.55vw;border-radius:50%}
 #feed{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;mask-image:linear-gradient(transparent,#000 9%)}
 #feed:empty:after{content:"Ждём сообщения…";font-size:1.25vw;color:#b8bdbb}
-article{flex:none;font:500 1.32vw/1.36 "Segoe UI",sans-serif;overflow-wrap:anywhere;white-space:pre-wrap;padding:.93vh 0;animation:enter .24s ease-out,expire 3s 87s forwards}
+article{flex:none;font:500 1.32vw/1.36 "Segoe UI",sans-serif;overflow-wrap:anywhere;white-space:pre-wrap;padding:.93vh 0;animation:enter .24s ease-out}
 article b{font-weight:750;margin-right:.6vw}article img{height:1.5em;vertical-align:middle;max-width:4em;object-fit:contain}
 article img.badge{width:1em;height:1em;vertical-align:-.12em;margin-right:.22em}
-@keyframes enter{from{opacity:0;transform:translateY(.6vh)}}@keyframes expire{to{opacity:0}}
+@keyframes enter{from{opacity:0;transform:translateY(.6vh)}}
 #gallery{position:absolute;inset:0 0 0 28vw;background:#e8e2d5;overflow:hidden}
 #gallery img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 #progress{position:absolute;inset:auto 0 0;height:max(3px,.55vh);background:#171c2170;z-index:1}
@@ -262,7 +262,6 @@ function message(tags,login,text,old=false){
  }
  if(old)feed.prepend(row);else feed.append(row)
  while(feed.childElementCount>32)feed.firstElementChild.remove()
- setTimeout(()=>row.remove(),90000)
 }
 // Set to false to disable history. https://recent-messages.robotty.de/
 // Requesting history can start collection of this channel's public chat.
